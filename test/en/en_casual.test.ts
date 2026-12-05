@@ -423,3 +423,33 @@ test("Test - Random negative text", () => {
 
     testUnexpectedResult(chrono.en.GB, "do I have the money");
 });
+
+test("Test - 'day after tomorrow' / 'day before yesterday' without a leading 'the'", () => {
+    testSingleCase(chrono, "day after tomorrow", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("day after tomorrow");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(12);
+    });
+
+    testSingleCase(chrono, "The event is day after tomorrow", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("day after tomorrow");
+        expect(result.start.get("day")).toBe(12);
+    });
+
+    testSingleCase(chrono, "day before yesterday", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("day before yesterday");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(8);
+    });
+
+    // The "the ..." forms must keep resolving to the same dates.
+    testSingleCase(chrono, "the day after tomorrow", new Date(2012, 7, 10), (result) => {
+        expect(result.start.get("day")).toBe(12);
+    });
+
+    testSingleCase(chrono, "the day before yesterday", new Date(2012, 7, 10), (result) => {
+        expect(result.start.get("day")).toBe(8);
+    });
+});
