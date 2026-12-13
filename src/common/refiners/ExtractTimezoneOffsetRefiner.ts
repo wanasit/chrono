@@ -20,7 +20,12 @@ export default class ExtractTimezoneOffsetRefiner implements Refiner {
             }
 
             // Directly after a date with no time, "-05:00" is the time itself, as in "06/16/2022-05:00 PM".
-            if (!result.start.isCertain("hour") && /^-\d{1,2}:\d{2}/.test(match[0])) {
+            // After an ISO date it stays an offset, as in the xs:date form "2002-09-24-06:00".
+            if (
+                !result.start.isCertain("hour") &&
+                !/\d{4}-\d{1,2}-\d{1,2}$/.test(result.text) &&
+                /^-\d{1,2}:\d{2}/.test(match[0])
+            ) {
                 return;
             }
 

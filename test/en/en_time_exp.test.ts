@@ -628,4 +628,16 @@ test("Test - Timezone offset still applies to a date when it can't be a time", f
         expect(result.start.get("day")).toBe(16);
         expect(result.start.get("timezoneOffset")).toBe(-300);
     });
+
+    testSingleCase(chrono, "2002-09-24-06:00", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(24);
+        expect(result.start.get("timezoneOffset")).toBe(-360);
+    });
+
+    testSingleCase(chrono, "2002-09-24+06:00", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(24);
+        expect(result.start.get("timezoneOffset")).toBe(360);
+    });
 });
