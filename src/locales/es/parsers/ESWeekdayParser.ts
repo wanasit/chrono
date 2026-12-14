@@ -11,7 +11,8 @@ const PATTERN = new RegExp(
         `(${matchAnyPattern(WEEKDAY_DICTIONARY)})` +
         "(?:\\s*(?:\\,|\\)|\\）))?" +
         "(?:\\s*(este|esta|pasado|pr[óo]ximo)\\s*semana)?" +
-        "(?=\\W|\\d|$)",
+        // \W also matches accented letters, so "dom" in "doméstico" would be read as Sunday
+        "(?=[^\\wáéíóúüñ]|\\d|$)",
     "i"
 );
 
