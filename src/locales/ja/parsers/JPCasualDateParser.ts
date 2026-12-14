@@ -2,7 +2,9 @@ import { Parser, ParsingContext } from "../../../chrono";
 import { Meridiem } from "../../../types";
 import * as references from "../../../common/casualReferences";
 
-const PATTERN = /今日|きょう|本日|ほんじつ|昨日|きのう|明日|あした|今夜|こんや|今夕|こんゆう|今晩|こんばん|今朝|けさ/i;
+// The lookbehinds skip the three-day words (しあさって, さきおととい, 明明後日).
+const PATTERN =
+    /一昨日|(?<!さき)おととい|(?<!明)明後日|(?<!し|やの)あさって|今日|きょう|本日|ほんじつ|昨日|きのう|明日|あした|今夜|こんや|今夕|こんゆう|今晩|こんばん|今朝|けさ/i;
 
 function normalizeTextToKanji(text: string) {
     switch (text) {
@@ -10,8 +12,12 @@ function normalizeTextToKanji(text: string) {
             return "今日";
         case "ほんじつ":
             return "本日";
+        case "おととい":
+            return "一昨日";
         case "きのう":
             return "昨日";
+        case "あさって":
+            return "明後日";
         case "あした":
             return "明日";
         case "こんや":
@@ -38,8 +44,14 @@ export default class JPCasualDateParser implements Parser {
         const components = context.createParsingComponents();
 
         switch (text) {
+            case "一昨日":
+                return references.theDayBefore(context.reference, 2);
+
             case "昨日":
                 return references.yesterday(context.reference);
+
+            case "明後日":
+                return references.theDayAfter(context.reference, 2);
 
             case "明日":
                 return references.tomorrow(context.reference);

@@ -1,5 +1,5 @@
 import * as chrono from "../../src/";
-import { testSingleCase } from "../test_util";
+import { testSingleCase, testUnexpectedResult } from "../test_util";
 
 test("Test - Single Expression", function () {
     testSingleCase(chrono.ja, "今日感じたことを忘れずに", new Date(2012, 8 - 1, 10, 12), (result) => {
@@ -36,6 +36,28 @@ test("Test - Single Expression", function () {
         expect(result.text).toBe("あした");
         expect(result.start).toBeDate(new Date(2012, 8 - 1, 11, 12));
     });
+
+    testSingleCase(chrono.ja, "一昨日の記録を見直す", new Date(2012, 8 - 1, 10, 12), (result) => {
+        expect(result.text).toBe("一昨日");
+        expect(result.start).toBeDate(new Date(2012, 8 - 1, 8, 12));
+    });
+    testSingleCase(chrono.ja, "おとといの記録を見直す", new Date(2012, 8 - 1, 10, 12), (result) => {
+        expect(result.text).toBe("おととい");
+        expect(result.start).toBeDate(new Date(2012, 8 - 1, 8, 12));
+    });
+    testSingleCase(chrono.ja, "明後日は休みです", new Date(2012, 8 - 1, 10, 12), (result) => {
+        expect(result.text).toBe("明後日");
+        expect(result.start).toBeDate(new Date(2012, 8 - 1, 12, 12));
+    });
+    testSingleCase(chrono.ja, "あさっては休みです", new Date(2012, 8 - 1, 10, 12), (result) => {
+        expect(result.text).toBe("あさって");
+        expect(result.start).toBeDate(new Date(2012, 8 - 1, 12, 12));
+    });
+
+    testUnexpectedResult(chrono.ja, "しあさって");
+    testUnexpectedResult(chrono.ja, "やのあさって");
+    testUnexpectedResult(chrono.ja, "さきおととい");
+    testUnexpectedResult(chrono.ja, "明明後日");
 
     testSingleCase(chrono.ja, "今夜には雨が降るでしょう", new Date(2012, 8 - 1, 10, 12), (result) => {
         expect(result.text).toBe("今夜");
