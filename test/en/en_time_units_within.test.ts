@@ -110,6 +110,8 @@ test("Test - The normal within expression", () => {
         expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
     });
 
+    testUnexpectedResult(chrono, "in ahalf hour");
+
     testSingleCase(chrono, "in half a quarter", new Date(2012, 7, 10, 12, 14), (result) => {
         expect(result.index).toBe(0);
         expect(result.text).toBe("in half a quarter");
