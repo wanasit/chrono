@@ -145,6 +145,26 @@ test("Test - Month-Only expression", function () {
     });
 });
 
+test("Test - Ignore a bare month abbreviation", () => {
+    testUnexpectedResult(chrono, "jan", new Date(2024, 11, 15));
+});
+
+test("Test - Ignore a bare month abbreviation followed by a space", () => {
+    testUnexpectedResult(chrono, "jan ", new Date(2024, 11, 15));
+});
+
+test("Test - Ignore a short name before trailing whitespace", () => {
+    testUnexpectedResult(chrono, "Ask Mar\t\n", new Date(2024, 11, 15));
+});
+
+test("Test - Keep a month abbreviation before a spaced en dash", () => {
+    testSingleCase(chrono, "Jan – Feb 2025", new Date(2024, 11, 15), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2025, 0, 1, 12));
+        expect(result.end).toBeDate(new Date(2025, 1, 1, 12));
+    });
+});
+
 test("Test - Month-Only Range expression", () => {
     testSingleCase(chrono, "From May to December", new Date(2023, 4 - 1, 9), (result) => {
         expect(result.start.get("year")).toBe(2023);
