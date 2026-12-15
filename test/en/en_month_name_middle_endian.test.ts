@@ -163,6 +163,17 @@ test("Test - Single Expression", () => {
     });
 });
 
+test("Test - Dotted May before the day (Issue #292)", () => {
+    testSingleCase(chrono, "May. 9, 2019", new Date(2020, 0, 1), (result) => {
+        expect(result.text).toBe("May. 9, 2019");
+        expect(result.start).toBeDate(new Date(2019, 4, 9, 12));
+    });
+});
+
+test("Test - A sentence ending in the verb may is not a date", () => {
+    testUnexpectedResult(chrono, "If you want to leave, you may.", new Date(2020, 0, 1));
+});
+
 test("Test - Single expression with separators", () => {
     testWithExpectedDate(chrono, "August-10, 2012", new Date(2012, 8 - 1, 10, 12, 0));
 

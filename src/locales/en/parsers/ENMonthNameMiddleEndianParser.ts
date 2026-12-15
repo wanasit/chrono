@@ -6,9 +6,12 @@ import { YEAR_PATTERN, parseYear } from "../constants";
 import { matchAnyPattern } from "../../../utils/pattern";
 import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/AbstractParserWithWordBoundary";
 
+// In the shared dictionary, "may." would also match the verb at the end of a sentence.
+const MONTHS_BEFORE_DAY: typeof MONTH_DICTIONARY = { ...MONTH_DICTIONARY, "may.": MONTH_DICTIONARY.may };
+
 // prettier-ignore
 const PATTERN = new RegExp(
-    `(${matchAnyPattern(MONTH_DICTIONARY)})` +
+    `(${matchAnyPattern(MONTHS_BEFORE_DAY)})` +
         "(?:-|/|\\s*,?\\s*)" +
         `(${ORDINAL_NUMBER_PATTERN})(?!\\s*(?:am|pm))\\s*` +
         "(?:" +
@@ -52,7 +55,7 @@ export default class ENMonthNameMiddleEndianParser extends AbstractParserWithWor
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
-        const month = MONTH_DICTIONARY[match[MONTH_NAME_GROUP].toLowerCase()];
+        const month = MONTHS_BEFORE_DAY[match[MONTH_NAME_GROUP].toLowerCase()];
         const day = parseOrdinalNumberPattern(match[DATE_GROUP]);
         if (day > 31) {
             return null;
