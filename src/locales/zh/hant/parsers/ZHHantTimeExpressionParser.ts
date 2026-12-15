@@ -417,9 +417,15 @@ export default class ZHHantTimeExpressionParser extends AbstractParserWithWordBo
             result.end.assign("meridiem", meridiem);
         } else {
             const startAtPM = result.start.isCertain("meridiem") && result.start.get("meridiem") == 1;
-            if (startAtPM && result.start.get("hour") > hour) {
-                // 10pm - 1 (am)
-                result.end.imply("meridiem", 0);
+            if (startAtPM) {
+                if (hour == 0 || result.start.get("hour") % 12 > hour) {
+                    // 10pm - 1 (am), 2pm - 0 (midnight)
+                    result.end.imply("meridiem", 0);
+                } else {
+                    // 3pm - 5 (pm)
+                    result.end.assign("hour", hour + 12);
+                    result.end.assign("meridiem", 1);
+                }
             } else if (hour > 12) {
                 result.end.imply("meridiem", 1);
             }
