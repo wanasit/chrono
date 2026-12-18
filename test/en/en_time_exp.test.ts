@@ -274,6 +274,33 @@ test("Test - Casual time number expression", function () {
     });
 });
 
+test("Test - Uppercase afternoon in a sentence", () => {
+    testSingleCase(chrono, "Meet at 3:30 IN THE AFTERNOON.", new Date(2025, 0, 15, 8), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("at 3:30 IN THE AFTERNOON");
+        expect(result.start.get("hour")).toBe(15);
+        expect(result.start.get("minute")).toBe(30);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+    });
+});
+
+test("Test - Mixed case night", () => {
+    testSingleCase(chrono, "11 at Night", new Date(2025, 0, 15, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(23);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+    });
+});
+
+test("Test - Explicit morning in title case", () => {
+    testSingleCase(chrono, "6 in the Morning", new Date(2025, 0, 15, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(6);
+        expect(result.start.isCertain("meridiem")).toBe(true);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
 test("Test - Time range's meridiem handling", function () {
     testSingleCase(chrono, "10 - 11 at night", new Date(2016, 10 - 1, 1, 8), (result, text) => {
         expect(result.text).toBe(text);
