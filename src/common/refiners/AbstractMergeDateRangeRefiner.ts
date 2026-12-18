@@ -31,7 +31,14 @@ export default abstract class AbstractMergeDateRangeRefiner extends MergingRefin
             let fromDate = fromResult.start.date();
             let toDate = toResult.start.date();
 
-            if (toResult.start.isOnlyWeekdayComponent() && addDuration(toDate, { day: 7 }) > fromDate) {
+            // Two standalone times can have different implied dates (e.g. "midnight to noon").
+            if (
+                fromResult.start.isOnlyTime() &&
+                toResult.start.isOnlyTime() &&
+                addDuration(toDate, { day: 1 }) > fromDate
+            ) {
+                toResult.start.addDurationAsImplied({ day: 1 });
+            } else if (toResult.start.isOnlyWeekdayComponent() && addDuration(toDate, { day: 7 }) > fromDate) {
                 toDate = addDuration(toDate, { day: 7 });
                 toResult.start.imply("day", toDate.getDate());
                 toResult.start.imply("month", toDate.getMonth() + 1);
