@@ -189,6 +189,24 @@ test("Test - Combined Expression", () => {
     });
 });
 
+test("Midnight to noon keeps both times on the day of the coming midnight", () => {
+    testSingleCase(chrono.casual, "from midnight to noon", new Date(2024, 11, 31, 10), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("midnight to noon");
+        expect(result.start).toBeDate(new Date(2025, 0, 1, 0));
+        expect(result.end).toBeDate(new Date(2025, 0, 1, 12));
+    });
+});
+
+test("Noon to midnight ends the following day even when parsed early in the morning", () => {
+    testSingleCase(chrono.casual, "from noon to midnight", new Date(2024, 0, 31, 1), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("noon to midnight");
+        expect(result.start).toBeDate(new Date(2024, 0, 31, 12));
+        expect(result.end).toBeDate(new Date(2024, 1, 1, 0));
+    });
+});
+
 test("Test - Casual date range", () => {
     testSingleCase(chrono.casual, "The event is today - next friday", new Date(2012, 7, 4, 12), (result) => {
         expect(result.index).toBe(13);
