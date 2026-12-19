@@ -299,7 +299,7 @@ export function parseOrdinalNumberPattern(match: string): number {
     return parseInt(num);
 }
 
-const year = "(?:\\s+(?:року|рік|р|р.))?";
+const year = "(?:\\s+(?:року|рік|р\\.|р))?";
 export const YEAR_PATTERN = `(?:[1-9][0-9]{0,3}${year}\\s*(?:н.е.|до н.е.|н. е.|до н. е.)|[1-2][0-9]{3}${year}|[5-9][0-9]${year})`;
 export function parseYearPattern(match: string): number {
     if (/(рік|року|р|р.)/i.test(match)) {
