@@ -53,6 +53,7 @@ export default class ENCasualDateParser extends AbstractParserWithWordBoundaryCh
 
                     assignSimilarDate(component, targetDate);
                     component.imply("hour", 0);
+                    component.addTag("casualReference/lastNight");
                 }
                 break;
         }
