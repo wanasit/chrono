@@ -74,7 +74,7 @@ export const MONTH_DICTIONARY: { [word: string]: number } = {
     "dec.": 12,
 };
 
-export const INTEGER_WORD_DICTIONARY: { [word: string]: number } = {
+const DIGIT_WORD_DICTIONARY: { [word: string]: number } = {
     one: 1,
     two: 2,
     three: 3,
@@ -84,9 +84,36 @@ export const INTEGER_WORD_DICTIONARY: { [word: string]: number } = {
     seven: 7,
     eight: 8,
     nine: 9,
+};
+
+const TENS_WORD_DICTIONARY: { [word: string]: number } = {
+    twenty: 20,
+    thirty: 30,
+    forty: 40,
+    fifty: 50,
+    sixty: 60,
+    seventy: 70,
+    eighty: 80,
+    ninety: 90,
+};
+
+const TEENS_AND_TENS = {
     ten: 10,
     eleven: 11,
     twelve: 12,
+    thirteen: 13,
+    fourteen: 14,
+    fifteen: 15,
+    sixteen: 16,
+    seventeen: 17,
+    eighteen: 18,
+    nineteen: 19,
+    ...TENS_WORD_DICTIONARY,
+};
+
+export const INTEGER_WORD_DICTIONARY: { [word: string]: number } = {
+    ...DIGIT_WORD_DICTIONARY,
+    ...TEENS_AND_TENS,
 };
 
 export const ORDINAL_WORD_DICTIONARY: { [word: string]: number } = {
@@ -192,12 +219,15 @@ export const TIME_UNIT_DICTIONARY: { [word: string]: Timeunit } = {
 
 //-----------------------------
 
-export const NUMBER_PATTERN = `(?:${matchAnyPattern(
-    INTEGER_WORD_DICTIONARY
-)}|[0-9]+|[0-9]+\\.[0-9]+|half(?:\\s{0,2}an?)?|an?\\b(?:\\s{0,2}few)?|few|several|the|a?\\s{0,2}couple\\s{0,2}(?:of)?)`;
+const NUMBER_SEPARATOR = "(?:[ \\t]{1,3}|-)";
+const COMPOUND_INTEGER_PATTERN = `${matchAnyPattern(TENS_WORD_DICTIONARY)}${NUMBER_SEPARATOR}${matchAnyPattern(DIGIT_WORD_DICTIONARY)}`;
+const BELOW_HUNDRED_PATTERN = `(?:${COMPOUND_INTEGER_PATTERN}|${matchAnyPattern(INTEGER_WORD_DICTIONARY)})`;
+const HUNDREDS_PATTERN = `(?:a|${matchAnyPattern(DIGIT_WORD_DICTIONARY)})${NUMBER_SEPARATOR}hundred(?:${NUMBER_SEPARATOR}(?:and${NUMBER_SEPARATOR})?${BELOW_HUNDRED_PATTERN})?`;
+const INTEGER_WORD_PATTERN = `(?:${HUNDREDS_PATTERN}|${BELOW_HUNDRED_PATTERN})\\b`;
+export const NUMBER_PATTERN = `(?:${INTEGER_WORD_PATTERN}|[0-9]+|[0-9]+\\.[0-9]+|half(?:\\s{0,2}an?)?|an?\\b(?:\\s{0,2}few)?|few|several|the|a?\\s{0,2}couple\\s{0,2}(?:of)?)`;
 
 export function parseNumberPattern(match: string): number {
-    const num = match.toLowerCase();
+    const num = match.toLowerCase().replace(/[ \t-]+/g, " ");
     if (INTEGER_WORD_DICTIONARY[num] !== undefined) {
         return INTEGER_WORD_DICTIONARY[num];
     } else if (num === "a" || num === "an" || num == "the") {
@@ -210,6 +240,12 @@ export function parseNumberPattern(match: string): number {
         return 2;
     } else if (num.match(/several/)) {
         return 7;
+    } else if (num.includes(" hundred")) {
+        const [hundreds, rest] = num.split(/ hundred(?: and)? ?/);
+        return parseNumberPattern(hundreds) * 100 + (rest ? parseNumberPattern(rest) : 0);
+    } else if (num.includes(" ")) {
+        const [tens, ones] = num.split(" ");
+        return TENS_WORD_DICTIONARY[tens] + DIGIT_WORD_DICTIONARY[ones];
     }
 
     return parseFloat(num);
@@ -276,7 +312,19 @@ export const TIME_UNITS_NO_ABBR_PATTERN = repeatedTimeunitPattern(
     TIME_UNIT_CONNECTOR_PATTERN
 );
 
-export function parseDuration(timeunitText): null | Duration {
+const NUMBER_WORD_START = new RegExp(`^${INTEGER_WORD_PATTERN}`, "i");
+// A single digit can belong to the sentence, as in "I saw one two days ago".
+const NUMBER_WORD_END = new RegExp(
+    `\\b(?:${COMPOUND_INTEGER_PATTERN}|${matchAnyPattern(TEENS_AND_TENS)}|zero|hundred|thousand|million|billion)(?:[\\s-]{1,3}and)?[\\s-]{1,3}$`,
+    "i"
+);
+
+export function parseDuration(timeunitText: string, textBefore = ""): null | Duration {
+    // Don't extract only the tail of an unsupported number, e.g. "two thousand thirty years ago".
+    if (textBefore && NUMBER_WORD_START.test(timeunitText) && NUMBER_WORD_END.test(textBefore)) {
+        return null;
+    }
+
     const fragments = {};
     let remainingText = timeunitText;
     let match = SINGLE_TIME_UNIT_REGEX.exec(remainingText);
