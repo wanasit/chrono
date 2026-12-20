@@ -273,6 +273,43 @@ test("Test - Casual time implication", () => {
     );
 });
 
+test("Test - last night at 8 implies PM", () => {
+    testSingleCase(chrono, "last night at 8", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(20);
+        expect(result.start.isCertain("hour")).toBe(true);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+        expect(result.start.isCertain("meridiem")).toBe(false);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 20));
+    });
+});
+
+test("Test - last night with minutes and a timezone", () => {
+    testSingleCase(chrono, "We met last night at 9:15 UTC.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(7);
+        expect(result.text).toBe("last night at 9:15 UTC");
+        expect(result.start.get("timezoneOffset")).toBe(0);
+        expect(result.start).toBeDate(new Date("2012-08-09T21:15:00Z"));
+    });
+});
+
+test("Test - last night keeps early hours in the morning", () => {
+    testSingleCase(chrono, "last night at 2", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(2);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
+test("Test - explicit AM takes precedence over last night", () => {
+    testSingleCase(chrono, "last night at 8 AM", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(8);
+        expect(result.start.isCertain("meridiem")).toBe(true);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
 test("Test - Random text", () => {
     testSingleCase(chrono, "tonight", new Date(2012, 1 - 1, 1, 12), (result, text) => {
         expect(result.text).toBe(text);
