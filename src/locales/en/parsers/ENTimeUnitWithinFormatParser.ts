@@ -38,7 +38,7 @@ export default class ENTimeUnitWithinFormatParser extends AbstractParserWithWord
         if (match[0].match(/^for\s*the\s*\w+/i)) {
             return null;
         }
-        const timeUnits = parseDuration(match[1]);
+        const timeUnits = parseDuration(match[1], match[0] === match[1] ? context.text.slice(0, match.index) : "");
         if (!timeUnits) {
             return null;
         }

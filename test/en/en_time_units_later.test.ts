@@ -356,6 +356,10 @@ test("Test - Plus after reference", () => {
     });
 });
 
+test("Test - Do not read the tail of a larger number as a duration", () => {
+    testUnexpectedResult(chrono.strict, "two thousand thirty minutes later", new Date(2012, 7, 10));
+});
+
 test("Test - Negative cases", () => {
     testUnexpectedResult(chrono, "tell them later");
 });

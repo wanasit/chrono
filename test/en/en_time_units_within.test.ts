@@ -194,6 +194,40 @@ test("Test - The normal within expression", () => {
     });
 });
 
+test("Test - In thirty minutes", () => {
+    testSingleCase(chrono, "Call me in thirty minutes.", new Date(2012, 7, 10, 12, 45), (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("in thirty minutes");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 13, 15));
+    });
+});
+
+test("Test - Within one hundred seconds in strict mode", () => {
+    testSingleCase(chrono.strict, "Within one hundred seconds", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("Within one hundred seconds");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 1, 40));
+    });
+});
+
+test("Test - Multiple time units with number words", () => {
+    testSingleCase(chrono, "in thirteen hours and twenty  five minutes", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("in thirteen hours and twenty  five minutes");
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 1, 25));
+    });
+});
+
+test("Test - A compound number must end before the time unit", () => {
+    testUnexpectedResult(chrono, "Pay in twenty ones.", new Date(2012, 7, 10));
+});
+
+test("Test - Hundreds with a remainder in a bare duration", () => {
+    const refDate = new Date(2012, 7, 10, 12);
+    testSingleCase(chrono, "five hundred and thirty minutes", refDate, { forwardDate: true }, (result) => {
+        expect(result.text).toBe("five hundred and thirty minutes");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 20, 50));
+    });
+});
+
 test("Test - The within expression with multiple time units", function () {
     testSingleCase(chrono, "set a timer for 5 minutes 30 seconds", new Date(2012, 7, 10, 12, 14), (result) => {
         expect(result.index).toBe(12);

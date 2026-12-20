@@ -234,6 +234,18 @@ test("Test - Single Expression (Casual)", function () {
     });
 });
 
+test("Test - Hyphenated number before a time unit", () => {
+    testSingleCase(chrono, "It started forty-five minutes ago.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(11);
+        expect(result.text).toBe("forty-five minutes ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 15));
+    });
+});
+
+test("Test - Do not interpret the end of a malformed number as a duration", () => {
+    testUnexpectedResult(chrono, "twenty twenty years ago", new Date(2012, 7, 10));
+});
+
 test("Test - Nested time ago", function () {
     testSingleCase(chrono, "15 hours 29 min ago", new Date(2012, 7, 10, 22, 30), (result) => {
         expect(result.text).toBe("15 hours 29 min ago");
@@ -354,4 +366,12 @@ test("Test - Negative cases", function () {
 
     testUnexpectedResult(chrono, "am ago");
     testUnexpectedResult(chrono, "them ago");
+});
+
+test("Test - A previous pronoun does not swallow a duration", () => {
+    testSingleCase(chrono, "I saw one two days ago.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(10);
+        expect(result.text).toBe("two days ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
 });
