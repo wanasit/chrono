@@ -14,7 +14,7 @@ export default class RUWeekdayParser extends AbstractParserWithLeftRightBoundary
         return (
             `(?:(?:,|\\(|（)\\s*)?` +
             `(?:в\\s*?)?` +
-            `(?:(эту|этот|прошлый|прошлую|следующий|следующую|следующего)\\s*)?` +
+            `(?:(эту|этот|прошлый|прошлую|следующий|следующую|следующего|(?:это|прошлое|следующее)(?=\\s+воскресенье))\\s*)?` +
             `(${matchAnyPattern(WEEKDAY_DICTIONARY)})` +
             `(?:\\s*(?:,|\\)|）))?` +
             `(?:\\s*на\\s*(этой|прошлой|следующей)\\s*неделе)?`
@@ -31,16 +31,22 @@ export default class RUWeekdayParser extends AbstractParserWithLeftRightBoundary
         modifierWord = modifierWord.toLowerCase();
 
         let modifier = null;
-        if (modifierWord == "прошлый" || modifierWord == "прошлую" || modifierWord == "прошлой") {
+        if (
+            modifierWord == "прошлый" ||
+            modifierWord == "прошлую" ||
+            modifierWord == "прошлой" ||
+            modifierWord == "прошлое"
+        ) {
             modifier = "last";
         } else if (
             modifierWord == "следующий" ||
             modifierWord == "следующую" ||
+            modifierWord == "следующее" ||
             modifierWord == "следующей" ||
             modifierWord == "следующего"
         ) {
             modifier = "next";
-        } else if (modifierWord == "этот" || modifierWord == "эту" || modifierWord == "этой") {
+        } else if (modifierWord == "этот" || modifierWord == "эту" || modifierWord == "этой" || modifierWord == "это") {
             modifier = "this";
         }
 
