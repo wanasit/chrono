@@ -1,5 +1,6 @@
 import { Configuration } from "../../chrono";
 
+import ENTimeUnitRangeParser from "./parsers/ENTimeUnitRangeParser";
 import ENTimeUnitWithinFormatParser from "./parsers/ENTimeUnitWithinFormatParser";
 import ENMonthNameLittleEndianParser from "./parsers/ENMonthNameLittleEndianParser";
 import ENMonthNameMiddleEndianParser from "./parsers/ENMonthNameMiddleEndianParser";
@@ -59,6 +60,7 @@ export default class ENDefaultConfiguration {
                 parsers: [
                     new SlashDateFormatParser(littleEndian),
                     new ENTimeUnitWithinFormatParser(strictMode),
+                    new ENTimeUnitRangeParser(strictMode),
                     new ENMonthNameLittleEndianParser(),
                     new ENMonthNameMiddleEndianParser(/*shouldSkipYearLikeDate=*/ littleEndian),
                     new ENWeekdayParser(),
