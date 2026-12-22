@@ -154,3 +154,14 @@ test("Test - Date expression at the beginning of the text", function () {
         expect(result.start.get("day")).toBe(10);
     });
 });
+
+test("Test - Date expression with 〇 as a positional zero", function () {
+    testSingleCase(chrono.zh.hans, "二〇二六年一〇月二〇日", new Date(2012, 8 - 1, 10), (result) => {
+        expect(result.text).toBe("二〇二六年一〇月二〇日");
+
+        expect(result.start).not.toBeNull();
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(10);
+        expect(result.start.get("day")).toBe(20);
+    });
+});

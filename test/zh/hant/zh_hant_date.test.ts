@@ -200,3 +200,14 @@ test("Test - Date expression with 〇 as zero", function () {
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("Test - Date expression with 〇 as a positional zero", function () {
+    testSingleCase(chrono.zh.hant, "二〇二六年一〇月二〇日", new Date(2012, 8 - 1, 10), (result) => {
+        expect(result.text).toBe("二〇二六年一〇月二〇日");
+
+        expect(result.start).not.toBeNull();
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(10);
+        expect(result.start.get("day")).toBe(20);
+    });
+});
