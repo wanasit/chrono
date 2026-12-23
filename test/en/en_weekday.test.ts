@@ -593,3 +593,15 @@ test("Test - forward dates only option", () => {
         }
     );
 });
+
+test.each([
+    ["sunday 8 17:00", new Date(2022, 4, 2), new Date(2022, 4, 8, 17)],
+    ["Sunday 15 17:00", new Date(2022, 4, 2), new Date(2022, 4, 15, 17)],
+    ["Monday 1 09:30", new Date(2023, 11, 30), new Date(2024, 0, 1, 9, 30)],
+] as const)("Weekday and day of month before a clock time: %s", (text, reference, expected) => {
+    testSingleCase(chrono.casual, text, reference, (result) => {
+        expect(result.text).toBe(text);
+        expect(result.start.isCertain("day")).toBe(true);
+        expect(result.start).toBeDate(expected);
+    });
+});
