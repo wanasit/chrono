@@ -164,3 +164,21 @@ test("Test - Deadline expression at the beginning of the text", function () {
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("Test - Traditional Chinese Deadline Expression with 週 as week", function () {
+    testSingleCase(chrono.zh.hant, "兩週後", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("兩週後");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 7, 24, 12);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+
+    testSingleCase(chrono.zh.hant, "2週內", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("2週內");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 7, 24, 12);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+});
