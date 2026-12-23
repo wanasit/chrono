@@ -184,3 +184,30 @@ test("Test - Date expression with a three-character Chinese numeral day", functi
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("Test - Date expression with 〇 as zero", function () {
+    testSingleCase(chrono.zh.hant, "會議在二〇二六年三月五日", new Date(2012, 8 - 1, 10), (result) => {
+        expect(result.index).toBe(3);
+        expect(result.text).toBe("二〇二六年三月五日");
+
+        expect(result.start).not.toBeNull();
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(3);
+        expect(result.start.get("day")).toBe(5);
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2026, 3 - 1, 5, 12);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+});
+
+test("Test - Date expression with 〇 as a positional zero", function () {
+    testSingleCase(chrono.zh.hant, "二〇二六年一〇月二〇日", new Date(2012, 8 - 1, 10), (result) => {
+        expect(result.text).toBe("二〇二六年一〇月二〇日");
+
+        expect(result.start).not.toBeNull();
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(10);
+        expect(result.start.get("day")).toBe(20);
+    });
+});
