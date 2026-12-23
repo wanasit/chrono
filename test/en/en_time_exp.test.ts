@@ -454,6 +454,45 @@ test("Test - Time range to the next day", () => {
     });
 });
 
+test("Test - Time range from a morning start to an earlier bare end hour", () => {
+    testSingleCase(chrono, "10am-1:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("10am-1:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 13, 30));
+        expect(result.end.get("meridiem")).toBe(Meridiem.PM);
+    });
+
+    testSingleCase(chrono, "from 8am until 4", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("from 8am until 4");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 8));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 16));
+    });
+
+    testSingleCase(chrono, "tomorrow 10am-1:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("tomorrow 10am-1:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 19, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 19, 13, 30));
+    });
+
+    testSingleCase(chrono, "12pm-1:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("12pm-1:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 12));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 13, 30));
+    });
+
+    testSingleCase(chrono, "10am-10:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("10am-10:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 10, 30));
+    });
+
+    testSingleCase(chrono, "10am-0:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("10am-0:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 19, 0, 30));
+    });
+});
+
 test("Test - Parsing causal positive cases", function () {
     testSingleCase(chrono.casual, "at 1", (result) => {
         expect(result.text).toBe("at 1");

@@ -324,6 +324,10 @@ export abstract class AbstractTimeExpressionParser implements Parser {
                     components.assign("hour", hour + 12);
                     components.assign("meridiem", Meridiem.PM);
                 }
+            } else if (result.start.isCertain("meridiem") && hour > 0 && hour < result.start.get("hour")) {
+                // 10am - 1 (pm)
+                components.assign("hour", hour + 12);
+                components.imply("meridiem", Meridiem.PM);
             } else if (hour > 12) {
                 components.imply("meridiem", Meridiem.PM);
             } else if (hour <= 12) {
