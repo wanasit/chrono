@@ -97,3 +97,22 @@ test("Test - isCertain: hour and meridiem certainty", () => {
         expect(r.start.isCertain("meridiem")).toBe(true);
     });
 });
+
+test("Test - đêm around and after midnight", () => {
+    const cases: [string, number, number][] = [
+        ["12 giờ đêm", 0, 0],
+        ["12 giờ 30 đêm", 0, 30],
+        ["12 giờ tối", 0, 0],
+        ["1 giờ đêm", 1, 0],
+        ["2 giờ 15 đêm", 2, 15],
+        ["9 giờ đêm", 21, 0],
+        ["11 giờ đêm", 23, 0],
+    ];
+    cases.forEach(([text, hour, minute]) => {
+        testSingleCase(chrono.vi, text, REF, (r) => {
+            expect(r.start.get("hour")).toBe(hour);
+            expect(r.start.get("minute")).toBe(minute);
+            expect(r.start.get("meridiem")).toBe(hour < 12 ? 0 : 1);
+        });
+    });
+});
