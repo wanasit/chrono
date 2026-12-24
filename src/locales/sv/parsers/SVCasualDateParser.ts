@@ -6,8 +6,9 @@ import * as references from "../../../common/casualReferences";
 
 const PATTERN = new RegExp(
     `(nu|idag|imorgon|övermorgon|igår|förrgår|i\\s*förrgår)` +
-        `(?:\\s*(?:på\\s*)?(morgonen?|förmiddagen?|middagen?|eftermiddagen?|kvällen?|natten?|midnatt))?` +
-        `(?=\\W|$)`,
+        `(?:\\s*(?:på\\s*)?(morgon(?:en)?|förmiddag(?:en)?|middag(?:en)?|eftermiddag(?:en)?|kväll(?:en)?|natt(?:en)?|midnatt))?` +
+        // \W counts å, ä and ö as non-letters, so "nattåg" would read as "natt"
+        `(?![\\wåäö])`,
     "i"
 );
 
@@ -21,7 +22,7 @@ export default class SVCasualDateParser extends AbstractParserWithWordBoundaryCh
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents | ParsingResult {
         const targetDate = context.refDate;
-        const dateKeyword = (match[DATE_GROUP] || "").toLowerCase();
+        const dateKeyword = (match[DATE_GROUP] || "").toLowerCase().replace(/\s+/g, "");
         const timeKeyword = (match[TIME_GROUP] || "").toLowerCase();
 
         let component = context.createParsingComponents();
@@ -42,6 +43,13 @@ export default class SVCasualDateParser extends AbstractParserWithWordBoundaryCh
                 implySimilarTime(component, nextDay);
                 break;
 
+            case "övermorgon":
+                const dayAfterTomorrow = new Date(targetDate.getTime());
+                dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
+                assignSimilarDate(component, dayAfterTomorrow);
+                implySimilarTime(component, dayAfterTomorrow);
+                break;
+
             case "igår":
                 const previousDay = new Date(targetDate.getTime());
                 previousDay.setDate(previousDay.getDate() - 1);
@@ -50,7 +58,7 @@ export default class SVCasualDateParser extends AbstractParserWithWordBoundaryCh
                 break;
 
             case "förrgår":
-            case "i förrgår":
+            case "iförrgår":
                 const twoDaysAgo = new Date(targetDate.getTime());
                 twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
                 assignSimilarDate(component, twoDaysAgo);
