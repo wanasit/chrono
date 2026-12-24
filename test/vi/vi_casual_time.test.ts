@@ -75,3 +75,27 @@ test("Test - time keyword merges with date", () => {
         expect(r.start.get("hour")).toBe(15);
     });
 });
+
+test("Test - time of day followed by nay/mai/qua", () => {
+    // REF is 2012-08-10
+    const cases: [string, number, number][] = [
+        ["sáng nay", 10, 9],
+        ["tối nay", 10, 19],
+        ["sáng mai", 11, 9],
+        ["chiều mai", 11, 15],
+        ["tối qua", 9, 19],
+        ["đêm qua", 9, 22],
+        ["3 giờ chiều mai", 11, 15],
+        ["chiều mai lúc 3 giờ", 11, 15],
+        ["sáng hôm nay", 10, 9],
+        ["tối hôm qua", 9, 19],
+        ["tối chủ nhật", 12, 19],
+    ];
+    cases.forEach(([text, day, hour]) => {
+        testSingleCase(chrono.vi, text, REF, (r) => {
+            expect(r.text).toBe(text);
+            expect(r.start.get("day")).toBe(day);
+            expect(r.start.get("hour")).toBe(hour);
+        });
+    });
+});
