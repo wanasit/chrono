@@ -1,5 +1,5 @@
 import * as chrono from "../../src/";
-import { testSingleCase } from "../test_util";
+import { testSingleCase, testUnexpectedResult } from "../test_util";
 
 // REF: 2012-08-09 Thu
 const REF = new Date(2012, 7, 9);
@@ -74,4 +74,33 @@ test("Test - 'sau khi' conjunction not parsed as weekday modifier", () => {
     // Should parse 'thứ hai' (Monday) without consuming 'sau' from 'sau khi'
     expect(results.length).toBe(1);
     expect(results[0].text).toBe("thứ hai"); // 'sau' not included
+});
+
+test("Test - weekdays written with digits (thứ 2 - thứ 7)", () => {
+    ["thứ 2", "thứ 3", "thứ 4", "thứ 5", "thứ 6", "thứ 7"].forEach((text, i) => {
+        testSingleCase(chrono.vi, text, REF, (r) => {
+            expect(r.text).toBe(text);
+            expect(r.start.get("weekday")).toBe(i + 1);
+        });
+    });
+    testUnexpectedResult(chrono.vi, "đây là lần thứ 2", REF);
+    testUnexpectedResult(chrono.vi, "xếp hạng thứ 3", REF);
+});
+
+test("Test - weekday of a given week (tuần này/sau/tới/trước)", () => {
+    // REF is Thu 2012-08-09
+    const cases: [string, number][] = [
+        ["thứ sáu tuần này", 10],
+        ["thứ hai tuần sau", 13],
+        ["thứ 6 tuần tới", 17],
+        ["chủ nhật tuần sau", 19],
+        ["thứ hai tuần trước", 30],
+        ["thứ sáu tuần trước", 3],
+    ];
+    cases.forEach(([text, day]) => {
+        testSingleCase(chrono.vi, text, REF, (r) => {
+            expect(r.text).toBe(text);
+            expect(r.start.get("day")).toBe(day);
+        });
+    });
 });
