@@ -6,8 +6,9 @@ import * as references from "../../../common/casualReferences";
 
 const PATTERN = new RegExp(
     `(nu|idag|imorgon|övermorgon|igår|förrgår|i\\s*förrgår)` +
-        `(?:\\s*(?:på\\s*)?(morgonen?|förmiddagen?|middagen?|eftermiddagen?|kvällen?|natten?|midnatt))?` +
-        `(?=\\W|$)`,
+        `(?:\\s*(?:på\\s*)?(morgon(?:en)?|förmiddag(?:en)?|middag(?:en)?|eftermiddag(?:en)?|kväll(?:en)?|natt(?:en)?|midnatt))?` +
+        // \W counts å, ä and ö as non-letters, so "nattåg" would read as "natt"
+        `(?![\\wåäö])`,
     "i"
 );
 
