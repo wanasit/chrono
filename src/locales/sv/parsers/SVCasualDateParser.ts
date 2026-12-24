@@ -42,6 +42,13 @@ export default class SVCasualDateParser extends AbstractParserWithWordBoundaryCh
                 implySimilarTime(component, nextDay);
                 break;
 
+            case "övermorgon":
+                const dayAfterTomorrow = new Date(targetDate.getTime());
+                dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
+                assignSimilarDate(component, dayAfterTomorrow);
+                implySimilarTime(component, dayAfterTomorrow);
+                break;
+
             case "igår":
                 const previousDay = new Date(targetDate.getTime());
                 previousDay.setDate(previousDay.getDate() - 1);

@@ -14,6 +14,17 @@ test("Test - Single Expression", function () {
         expect(result.start.get("day")).toBe(11);
     });
 
+    testSingleCase(chrono, "övermorgon", new Date(2012, 7, 31), (result) => {
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(9);
+        expect(result.start.get("day")).toBe(2);
+    });
+
+    testSingleCase(chrono, "Vi ses i övermorgon", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("övermorgon");
+        expect(result.start.get("day")).toBe(12);
+    });
+
     testSingleCase(chrono, "igår", new Date(2012, 7, 10), (result) => {
         expect(result.start.get("year")).toBe(2012);
         expect(result.start.get("month")).toBe(8);
