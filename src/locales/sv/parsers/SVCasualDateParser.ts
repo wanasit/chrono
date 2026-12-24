@@ -21,7 +21,7 @@ export default class SVCasualDateParser extends AbstractParserWithWordBoundaryCh
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents | ParsingResult {
         const targetDate = context.refDate;
-        const dateKeyword = (match[DATE_GROUP] || "").toLowerCase();
+        const dateKeyword = (match[DATE_GROUP] || "").toLowerCase().replace(/\s+/g, "");
         const timeKeyword = (match[TIME_GROUP] || "").toLowerCase();
 
         let component = context.createParsingComponents();
@@ -57,7 +57,7 @@ export default class SVCasualDateParser extends AbstractParserWithWordBoundaryCh
                 break;
 
             case "förrgår":
-            case "i förrgår":
+            case "iförrgår":
                 const twoDaysAgo = new Date(targetDate.getTime());
                 twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
                 assignSimilarDate(component, twoDaysAgo);

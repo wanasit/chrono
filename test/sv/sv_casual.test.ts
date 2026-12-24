@@ -38,6 +38,20 @@ test("Test - Single Expression", function () {
     });
 });
 
+test('Test - Day before yesterday with "i"', function () {
+    testSingleCase(chrono, "i förrgår", new Date(2012, 7, 10), (result) => {
+        expect(result.start.get("day")).toBe(8);
+    });
+
+    testSingleCase(chrono, "iförrgår", new Date(2012, 7, 10), (result) => {
+        expect(result.start.get("day")).toBe(8);
+    });
+
+    testSingleCase(chrono, "i  förrgår", new Date(2012, 7, 10), (result) => {
+        expect(result.start.get("day")).toBe(8);
+    });
+});
+
 test("Test - Combined Expression", function () {
     testSingleCase(chrono, "idag på morgonen", new Date(2012, 7, 10), (result) => {
         expect(result.start.get("year")).toBe(2012);
