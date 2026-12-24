@@ -72,6 +72,26 @@ export default class ENWeekdayParser extends AbstractParserWithWordBoundaryCheck
             return null;
         }
 
-        return createParsingComponentsAtWeekday(context.reference, weekday, modifier);
+        const components = createParsingComponentsAtWeekday(context.reference, weekday, modifier);
+        if (!modifier && WEEKDAY_DICTIONARY[weekday_word] !== undefined) {
+            // In "Sunday 8 17:00" the second number starts the clock time.
+            const suffix = context.text.slice(match.index + match[0].length);
+            const dayMatch = /^\s+(\d{1,2})(?=\s+\d{1,2}:\d{2})/.exec(suffix);
+            if (dayMatch) {
+                const day = Number(dayMatch[1]);
+                const ref = context.reference.getDateWithAdjustedTimezone();
+                for (const offset of [0, 1, -1]) {
+                    const date = new Date(ref.getFullYear(), ref.getMonth() + offset, day);
+                    if (date.getDate() === day && date.getDay() === weekday) {
+                        match[0] += dayMatch[0];
+                        components.assign("day", day);
+                        components.imply("month", date.getMonth() + 1);
+                        components.imply("year", date.getFullYear());
+                        break;
+                    }
+                }
+            }
+        }
+        return components;
     }
 }
