@@ -146,3 +146,21 @@ test("Test - ISO 8601 with 9 fractional-second digits and Z", function () {
         expect(result.start).toBeDate(new Date("2024-03-10T10:00:00.123Z"));
     });
 });
+
+test("Test - ISO 8601 with negative zero-hour offset (-00:30)", function () {
+    testSingleCase(chrono, "2026-01-01T12:00:00-00:30", new Date(2012, 7, 8), (result) => {
+        expect(result.text).toBe("2026-01-01T12:00:00-00:30");
+        expect(result.start.isCertain("timezoneOffset")).toBe(true);
+        expect(result.start.get("timezoneOffset")).toBe(-30);
+        expect(result.start).toBeDate(new Date("2026-01-01T12:30:00.000Z"));
+    });
+});
+
+test("Test - ISO 8601 with negative zero offset (-00:00)", function () {
+    testSingleCase(chrono, "2026-01-01T12:00:00-00:00", new Date(2012, 7, 8), (result) => {
+        expect(result.text).toBe("2026-01-01T12:00:00-00:00");
+        expect(result.start.isCertain("timezoneOffset")).toBe(true);
+        expect(result.start.get("timezoneOffset")).toBe(0);
+        expect(result.start).toBeDate(new Date("2026-01-01T12:00:00.000Z"));
+    });
+});
