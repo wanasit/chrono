@@ -68,11 +68,9 @@ export default class ISOFormatParser extends AbstractParserWithWordBoundaryCheck
                     if (match[TZD_MINUTE_OFFSET_GROUP] != null) {
                         minuteOffset = parseInt(match[TZD_MINUTE_OFFSET_GROUP]);
                     }
-                    offset = hourOffset * 60;
-                    if (offset < 0) {
-                        offset -= minuteOffset;
-                    } else {
-                        offset += minuteOffset;
+                    offset = Math.abs(hourOffset) * 60 + minuteOffset;
+                    if (match[TZD_HOUR_OFFSET_GROUP][0] === "-" && offset !== 0) {
+                        offset = -offset;
                     }
                 }
                 components.assign("timezoneOffset", offset);
