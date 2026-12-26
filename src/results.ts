@@ -99,7 +99,9 @@ export class ParsingComponents implements ParsedComponents {
             components.assign("timezoneOffset", reference.getTimezoneOffset());
         } else {
             implySimilarTime(components, date);
-            components.imply("timezoneOffset", reference.getTimezoneOffset());
+            // Without an explicit reference timezone, use the system offset of the resulting date:
+            // the offset at the reference date is wrong when a DST change lies between the two.
+            components.imply("timezoneOffset", reference.timezoneOffset ?? -date.getTimezoneOffset());
 
             if ("day" in duration) {
                 components.assign("day", date.getDate());

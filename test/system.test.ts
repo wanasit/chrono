@@ -245,3 +245,23 @@ test("Test - Compare with native js", () => {
 
     testByCompareWithNative("2024-01-01T00:00");
 });
+
+test("Test - Relative dates keep the wall clock across a DST change", () => {
+    // Fails without the offset of the target date when the host observes DST between August and February.
+    testSingleCase(chrono, "in 6 months", new Date(2012, 7, 10, 0, 0), (result) => {
+        expect(result.start).toBeDate(new Date(2013, 1, 10, 0, 0));
+    });
+
+    testSingleCase(chrono, "6 months ago", new Date(2012, 7, 10, 0, 0), (result) => {
+        expect(result.start).toBeDate(new Date(2012, 1, 10, 0, 0));
+    });
+
+    testSingleCase(chrono, "in 180 days", new Date(2012, 7, 10, 0, 0), (result) => {
+        expect(result.start).toBeDate(new Date(2013, 1, 6, 0, 0));
+    });
+
+    // A duration with a time part is elapsed time, and was already right.
+    testSingleCase(chrono, "in 5000 hours", new Date(2012, 7, 10, 0, 0), (result) => {
+        expect(result.start).toBeDate(new Date(new Date(2012, 7, 10, 0, 0).getTime() + 5000 * 3600 * 1000));
+    });
+});
