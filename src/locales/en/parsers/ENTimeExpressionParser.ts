@@ -67,3 +67,20 @@ export default class ENTimeExpressionParser extends AbstractTimeExpressionParser
         return followingComponents;
     }
 }
+
+// Keep "and" local to "between" ranges so ordinary lists of times stay separate.
+export class ENBetweenTimeExpressionParser extends ENTimeExpressionParser {
+    primaryPrefix(): string {
+        return "\\bbetween\\s+";
+    }
+
+    followingPhase(): string {
+        return "\\s+and\\s+";
+    }
+
+    extract(context: ParsingContext, match: RegExpMatchArray): ParsingResult | null {
+        const result = super.extract(context, match);
+        // Bare numbers can be quantities, e.g. "between 5 and 6 people".
+        return result?.end && /[:：]|[ap]\.?m/i.test(result.text) ? result : null;
+    }
+}
