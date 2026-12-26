@@ -128,3 +128,41 @@ test("Test - Weekday Overlap", function () {
         expect(result.start).toBeDate(new Date(2014, 12 - 1, 7, 12));
     });
 });
+
+test("Test - Abbreviated weekday with a trailing dot", function () {
+    testSingleCase(chrono.fr, "ven. 1 janvier 2027", new Date(2012, 7, 9), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("ven. 1 janvier 2027");
+
+        expect(result.start.get("year")).toBe(2027);
+        expect(result.start.get("month")).toBe(1);
+        expect(result.start.get("day")).toBe(1);
+        expect(result.start.get("weekday")).toBe(5);
+
+        expect(result.start).toBeDate(new Date(2027, 1 - 1, 1, 12));
+    });
+
+    testSingleCase(chrono.fr, "lun., 4 janvier 2027", new Date(2012, 7, 9), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("lun., 4 janvier 2027");
+
+        expect(result.start.get("year")).toBe(2027);
+        expect(result.start.get("month")).toBe(1);
+        expect(result.start.get("day")).toBe(4);
+        expect(result.start.get("weekday")).toBe(1);
+
+        expect(result.start).toBeDate(new Date(2027, 1 - 1, 4, 12));
+    });
+
+    testSingleCase(chrono.fr, "dim. 7/12/2014", new Date(2012, 7, 9), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("dim. 7/12/2014");
+
+        expect(result.start.get("year")).toBe(2014);
+        expect(result.start.get("month")).toBe(12);
+        expect(result.start.get("day")).toBe(7);
+        expect(result.start.get("weekday")).toBe(0);
+
+        expect(result.start).toBeDate(new Date(2014, 12 - 1, 7, 12));
+    });
+});
