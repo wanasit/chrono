@@ -19,12 +19,13 @@ import * as uk from "./locales/uk";
 import * as it from "./locales/it";
 import * as sv from "./locales/sv";
 import * as fi from "./locales/fi";
+import * as tr from "./locales/tr";
 import * as vi from "./locales/vi";
 import * as id from "./locales/id";
 import * as ar from "./locales/ar";
 import * as ko from "./locales/ko";
 
-export { de, fr, ja, pt, nl, zh, ru, es, uk, it, sv, fi, vi, id, ar, ko };
+export { de, fr, ja, pt, nl, zh, ru, es, uk, it, sv, fi, vi, id, ar, ko, tr };
 
 /**
  * A shortcut for {@link en | chrono.en.strict}
