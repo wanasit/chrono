@@ -109,3 +109,58 @@ test("Test - Parsing negative cases : 'at [some numbers] - [some numbers]' (Stri
 
     testUnexpectedResult(chrono.uk.strict, "7-730");
 });
+
+test("Test - Time expression with an hour word and part of the day", function () {
+    testSingleCase(chrono.uk, "о 8 годині ранку", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(8);
+        expect(result.start.get("meridiem")).toBe(0);
+    });
+
+    testSingleCase(chrono.uk, "о 3 годині дня", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(15);
+        expect(result.start.get("meridiem")).toBe(1);
+    });
+
+    testSingleCase(chrono.uk, "о 11 годині дня", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(11);
+        expect(result.start.get("meridiem")).toBe(0);
+    });
+
+    testSingleCase(chrono.uk, "о 5 вечора", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(17);
+        expect(result.start.get("meridiem")).toBe(1);
+    });
+
+    testSingleCase(chrono.uk, "о 7 годині вечора", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(19);
+        expect(result.start.get("meridiem")).toBe(1);
+    });
+
+    testSingleCase(chrono.uk, "о 11 годині ночі", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(23);
+        expect(result.start.get("meridiem")).toBe(1);
+    });
+
+    testSingleCase(chrono.uk, "о 12 годині ночі", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start.get("meridiem")).toBe(0);
+    });
+
+    testSingleCase(chrono.uk, "о 2 годині ночі", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(2);
+        expect(result.start.get("meridiem")).toBe(0);
+    });
+});
+
+test("Test - A number of days is not an afternoon hour", function () {
+    testUnexpectedResult(chrono.uk, "3 дня");
+    testUnexpectedResult(chrono.uk, "2 ночі");
+});
