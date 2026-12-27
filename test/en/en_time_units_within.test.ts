@@ -474,3 +474,10 @@ test("Test - Negative cases", () => {
     testUnexpectedResult(chrono, "in them");
     testUnexpectedResult(chrono, "the second half");
 });
+
+test("Test - A non-breaking space between number words", () => {
+    testSingleCase(chrono.strict, "in twenty\u00a0five minutes", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("in twenty\u00a0five minutes");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 25));
+    });
+});

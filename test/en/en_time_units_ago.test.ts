@@ -375,3 +375,30 @@ test("Test - A previous pronoun does not swallow a duration", () => {
         expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
     });
 });
+
+test("Test - An age before a duration is separate from the day count", () => {
+    testSingleCase(chrono, "I turned eighteen two days ago.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(18);
+        expect(result.text).toBe("two days ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
+
+test("Test - Do not take a single digit from a larger number", () => {
+    testUnexpectedResult(chrono, "two thousand twenty five years ago", new Date(2012, 7, 10));
+});
+
+test("Test - A compound number before twelve days", () => {
+    testSingleCase(chrono, "I turned twenty-one twelve days ago.", new Date(2012, 7, 20, 12), (result) => {
+        expect(result.index).toBe(20);
+        expect(result.text).toBe("twelve days ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
+
+test("Test - Number words joined by a non-breaking hyphen", () => {
+    testSingleCase(chrono, "forty\u2011five minutes ago", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("forty\u2011five minutes ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 15));
+    });
+});
