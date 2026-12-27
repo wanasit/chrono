@@ -92,7 +92,7 @@ export default class ENEndOfPeriodRefiner implements Refiner {
 
         if (!result.start.isCertain("year")) {
             const lastDayInReferenceYear = new Date(year, month, 0).getDate();
-            year = findYearClosestToRef(context.reference.getDateWithAdjustedTimezone(), lastDayInReferenceYear, month);
+            year = findYearClosestToRef(context.reference, lastDayInReferenceYear, month);
             result.start.imply("year", year);
         }
 

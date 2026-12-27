@@ -1,4 +1,5 @@
 import { addDuration } from "./duration";
+import { ReferenceWithTimezone } from "../results";
 
 /**
  * Find the most likely year, from a raw number. For example:
@@ -18,7 +19,8 @@ export function findMostLikelyADYear(yearNumber: number): number {
     return yearNumber;
 }
 
-export function findYearClosestToRef(refDate: Date, day: number, month: number): number {
+export function findYearClosestToRef(reference: ReferenceWithTimezone, day: number, month: number): number {
+    const refDate = reference.getDateWithAdjustedTimezone();
     let date = new Date(refDate);
     date.setMonth(month - 1);
     date.setDate(day);

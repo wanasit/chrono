@@ -51,7 +51,7 @@ export default class IDMonthNameLittleEndianParser extends AbstractParserWithWor
         if (match[YEAR_GROUP]) {
             result.start.assign("year", parseYear(match[YEAR_GROUP]));
         } else {
-            result.start.imply("year", findYearClosestToRef(context.refDate, day, month));
+            result.start.imply("year", findYearClosestToRef(context.reference, day, month));
         }
 
         if (match[DATE_TO_GROUP]) {

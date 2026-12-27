@@ -148,7 +148,8 @@ export class ParsingContext implements DebugHandler {
     readonly reference: ReferenceWithTimezone;
 
     /**
-     * @deprecated. Use `reference.instant` instead.
+     * @deprecated. Use `reference.getDateWithAdjustedTimezone()` for calendar/wall-clock calculations,
+     * or `reference.instant` when comparing actual instants.
      */
     readonly refDate: Date;
 
