@@ -1,5 +1,5 @@
 import * as chrono from "../../src";
-import { testSingleCase } from "../test_util";
+import { testSingleCase, testUnexpectedResult } from "../test_util";
 
 test("Test - Single Expression", function () {
     testSingleCase(chrono.fr, "La deadline est maintenant", new Date(2012, 7, 10, 8, 9, 10, 11), (result) => {
@@ -142,6 +142,26 @@ test("Test - Single Expression", function () {
         expect(result.end.get("month")).toBe(8);
         expect(result.end.get("day")).toBe(26);
     });
+});
+
+test("French noon with an accented preposition", () => {
+    testSingleCase(chrono.fr, "Rendez-vous à midi.", new Date(2024, 3, 10, 9), (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("à midi");
+        expect(result.start).toBeDate(new Date(2024, 3, 10, 12));
+    });
+});
+
+test("French midnight without the accent", () => {
+    testSingleCase(chrono.fr, "On part a minuit.", new Date(2024, 3, 10, 9), (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("a minuit");
+        expect(result.start.get("hour")).toBe(0);
+    });
+});
+
+test("French noon does not match the start of a longer word", () => {
+    testUnexpectedResult(chrono.fr, "à midinette", new Date(2024, 3, 10, 9));
 });
 
 test("Test - Combined Expression", function () {
