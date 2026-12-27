@@ -125,7 +125,10 @@ export abstract class AbstractTimeExpressionParser implements Parser {
             // Pattern "YY.YY -XXXX" is more like timezone offset
             followingMatch[0].match(/^\s*([+-])\s*\d{3,4}$/) ||
             // Pattern "HH:MM:SS-HH:MM" or "HH:MM:SS-HH" (e.g. Python or PostgreSQL output) is timezone offset
-            (match[SECOND_GROUP] != null && isAttachedTimezoneOffset(followingMatch[0]))
+            (match[SECOND_GROUP] != null && isAttachedTimezoneOffset(followingMatch[0])) ||
+            // Pattern "HH:MM to YYYY-MM-DD" is followed by an ISO date, the year is not the end time
+            (followingMatch[0].match(/\D\d{4}$/) &&
+                remainingText.substring(followingMatch[0].length).match(/^-\d{1,2}-\d{1,2}/))
         ) {
             return this.checkAndReturnWithoutFollowingPattern(result);
         }
