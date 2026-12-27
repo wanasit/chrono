@@ -1,6 +1,19 @@
 import * as chrono from "../../src";
 import { testSingleCase, testUnexpectedResult } from "../test_util";
 
+test("Test - 'February' uses the reference timezone calendar", () => {
+    const local = new Date(2021, 7, 2, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is February", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("February");
+        expect(result.start.get("year")).toBe(2022);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(1);
+    });
+});
+
 test("Test - Month-Year expression", function () {
     testSingleCase(chrono, "September 2012", (result) => {
         expect(result.text).toBe("September 2012");

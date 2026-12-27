@@ -2,6 +2,45 @@ import * as chrono from "../../src";
 import { testSingleCase } from "../test_util";
 import { ParsingResult } from "../../src/results";
 
+test("Test - 'this month' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 6, 31, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is this month", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("this month");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(1);
+    });
+});
+
+test("Test - 'this year' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 11, 31, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is this year", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("this year");
+        expect(result.start.get("year")).toBe(2013);
+        expect(result.start.get("month")).toBe(1);
+        expect(result.start.get("day")).toBe(1);
+    });
+});
+
+test("Test - 'this week' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 7, 4, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is this week", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("this week");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(5);
+    });
+});
+
 test("Test - 'This' expressions", () => {
     testSingleCase(chrono, "this week", new Date(2017, 11 - 1, 19, 12), (result, text) => {
         expect(result.text).toBe(text);

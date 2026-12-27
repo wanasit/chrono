@@ -2,6 +2,19 @@ import * as chrono from "../../src/";
 import { testSingleCase, testUnexpectedResult } from "../test_util";
 import { Meridiem } from "../../src/";
 
+test("Test - 'last night' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 7, 1, 4);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is last night", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("last night");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(7);
+        expect(result.start.get("day")).toBe(31);
+    });
+});
+
 test("Test - Single Expression", () => {
     testSingleCase(chrono.casual, "The Deadline is now", new Date(2012, 7, 10, 8, 9, 10, 11), (result) => {
         expect(result.index).toBe(16);
