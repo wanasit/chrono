@@ -6,9 +6,11 @@ import OverlapRemovalRefiner from "./common/refiners/OverlapRemovalRefiner";
 import ForwardDateRefiner from "./common/refiners/ForwardDateRefiner";
 import UnlikelyFormatFilter from "./common/refiners/UnlikelyFormatFilter";
 import ISOFormatParser from "./common/parsers/ISOFormatParser";
+import ISOWeekDateParser from "./common/parsers/ISOWeekDateParser";
 import MergeWeekdayComponentRefiner from "./common/refiners/MergeWeekdayComponentRefiner";
 
 export function includeCommonConfiguration(configuration: Configuration, strictMode = false): Configuration {
+    configuration.parsers.unshift(new ISOWeekDateParser());
     configuration.parsers.unshift(new ISOFormatParser());
 
     configuration.refiners.unshift(new MergeWeekdayComponentRefiner());
