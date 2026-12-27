@@ -2,6 +2,45 @@ import * as chrono from "../../src";
 import { testSingleCase } from "../test_util";
 import { ParsingResult } from "../../src/results";
 
+test("Test - 'this month' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 6, 31, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is this month", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("this month");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(1);
+    });
+});
+
+test("Test - 'this year' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 11, 31, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is this year", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("this year");
+        expect(result.start.get("year")).toBe(2013);
+        expect(result.start.get("month")).toBe(1);
+        expect(result.start.get("day")).toBe(1);
+    });
+});
+
+test("Test - 'this week' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 7, 4, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is this week", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("this week");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(5);
+    });
+});
+
 test("Test - 'This' expressions", () => {
     testSingleCase(chrono, "this week", new Date(2017, 11 - 1, 19, 12), (result, text) => {
         expect(result.text).toBe(text);
@@ -313,6 +352,36 @@ test("Test - Future relative expressions", () => {
     });
 });
 
+test("Test - Relative month and year past the end of the target month", () => {
+    testSingleCase(chrono, "next month", new Date(2023, 1 - 1, 31, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2023);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(28);
+    });
+
+    testSingleCase(chrono, "last month", new Date(2023, 12 - 1, 31, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2023);
+        expect(result.start.get("month")).toBe(11);
+        expect(result.start.get("day")).toBe(30);
+    });
+
+    testSingleCase(chrono, "in 1 month", new Date(2024, 1 - 1, 30, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2024);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(29);
+    });
+
+    testSingleCase(chrono, "next year", new Date(2024, 2 - 1, 29, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2025);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(28);
+    });
+});
+
 test("Test - Relative date components' certainty", () => {
     const refDate = new Date(2016, 10 - 1, 7, 12);
 
@@ -332,14 +401,14 @@ test("Test - Relative date components' certainty", () => {
     });
 
     testSingleCase(chrono, "next month", refDate, (result, text) => {
-        //const expectedDate = new Date(2016, 11, 7, 12);
+        const expectedDate = new Date(2016, 11 - 1, 7, 12);
 
         expect(result.text).toBe(text);
         expect(result.start.get("year")).toBe(2016);
         expect(result.start.get("month")).toBe(11);
         expect(result.start.get("day")).toBe(7);
         expect(result.start.get("hour")).toBe(12);
-        //expect(result.start.get("timezoneOffset")).toBe(-expectedDate.getTimezoneOffset());
+        expect(result.start).toBeDate(expectedDate);
 
         expect(result.start.isCertain("year")).toBe(true);
         expect(result.start.isCertain("month")).toBe(true);
@@ -425,6 +494,43 @@ test("Test - Relative date when the timezone is relevant but unknown", () => {
     expect(result.start.get("month")).toBe(11);
     expect(result.start.get("day")).toBe(30);
     expect(result.start.get("hour")).toBe(17);
+});
+
+test("Test - Relative date across a DST change in the system timezone", () => {
+    // Mid-January to mid-July crosses a DST change in both hemispheres, so the day-based cases only fail on a system
+    // timezone with DST
+    const refDate = new Date(2024, 1 - 1, 15, 12);
+
+    testSingleCase(chrono, "in 6 months", refDate, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date(2024, 7 - 1, 15, 12));
+    });
+
+    testSingleCase(chrono, "6 months ago", new Date(2024, 7 - 1, 15, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date(2024, 1 - 1, 15, 12));
+    });
+
+    testSingleCase(chrono, "in 6 months at 9am", refDate, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date(2024, 7 - 1, 15, 9));
+    });
+
+    testSingleCase(chrono, "in 26 weeks", refDate, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date(2024, 7 - 1, 15, 12));
+    });
+
+    testSingleCase(chrono, "in 180 days", refDate, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date(2024, 7 - 1, 13, 12));
+    });
+
+    // Hours count elapsed time, so the local time shifts by the DST change
+    testSingleCase(chrono, "in 4380 hours", refDate, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date(refDate.getTime() + 4380 * 60 * 60 * 1000));
+    });
 });
 
 test("Test - Relative date when the timezone is relevant and known", () => {
