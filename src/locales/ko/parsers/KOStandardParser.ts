@@ -25,7 +25,7 @@ export default class KOStandardParser implements Parser {
         if (match[YEAR_GROUP]) {
             components.assign("year", parseInt(match[YEAR_GROUP]));
         } else {
-            components.imply("year", findYearClosestToRef(context.refDate, day, month));
+            components.imply("year", findYearClosestToRef(context.reference, day, month));
         }
         return components;
     }

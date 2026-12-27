@@ -1,6 +1,19 @@
 import * as chrono from "../../src";
 import { testSingleCase, testUnexpectedResult } from "../test_util";
 
+test("Test - 'February' uses the reference timezone calendar", () => {
+    const local = new Date(2021, 7, 2, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is February", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("February");
+        expect(result.start.get("year")).toBe(2022);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(1);
+    });
+});
+
 test("Test - Month-Year expression", function () {
     testSingleCase(chrono, "September 2012", (result) => {
         expect(result.text).toBe("September 2012");
@@ -189,6 +202,59 @@ test("Test - Month-Only Range expression", () => {
     });
 });
 
+test("Test - Month-Only Range expression with spaced hyphen", () => {
+    testSingleCase(chrono, "November - December 2026", new Date(2026, 11 - 1, 17), (result) => {
+        expect(result.text).toBe("November - December 2026");
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(11);
+        expect(result.end.get("year")).toBe(2026);
+        expect(result.end.get("month")).toBe(12);
+    });
+});
+
+test("Test - Month-Only Range expression with spaced hyphen and short names", () => {
+    testSingleCase(chrono, "Nov - Dec 2026", new Date(2026, 11 - 1, 17), (result) => {
+        expect(result.text).toBe("Nov - Dec 2026");
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(11);
+        expect(result.end.get("year")).toBe(2026);
+        expect(result.end.get("month")).toBe(12);
+    });
+});
+
+test("Test - Month-Only Range expression with spaced hyphen and no year", () => {
+    testSingleCase(chrono, "January - March", new Date(2023, 4 - 1, 9), (result) => {
+        expect(result.text).toBe("January - March");
+        expect(result.start.get("year")).toBe(2023);
+        expect(result.start.get("month")).toBe(1);
+        expect(result.end.get("year")).toBe(2023);
+        expect(result.end.get("month")).toBe(3);
+    });
+});
+
+test("Test - Month-Only expression does not take a trailing comma", () => {
+    testSingleCase(chrono, "We met in November, then again later", new Date(2026, 11 - 1, 17), (result) => {
+        expect(result.index).toBe(10);
+        expect(result.text).toBe("November");
+        expect(result.start.get("month")).toBe(11);
+    });
+});
+
+test("Test - Month-Only expression does not take a trailing 'of'", () => {
+    testSingleCase(chrono, "in November of", new Date(2026, 11 - 1, 17), (result) => {
+        expect(result.index).toBe(3);
+        expect(result.text).toBe("November");
+        expect(result.start.get("month")).toBe(11);
+    });
+});
+
+test("Test - Month-Only expression does not take trailing whitespace", () => {
+    testSingleCase(chrono, "November (2026)", new Date(2026, 11 - 1, 17), (result) => {
+        expect(result.text).toBe("November");
+        expect(result.start.get("month")).toBe(11);
+    });
+});
+
 test("Test - Month with farward date option", () => {
     testSingleCase(chrono, "in December", new Date(2023, 4 - 1, 9), { forwardDate: true }, (result) => {
         expect(result.start.get("year")).toBe(2023);
@@ -283,6 +349,7 @@ test("Test - Month should not have timezone", () => {
         "People visiting Buñol towards the end of August get a good chance to participate in La Tomatina (under normal circumstances)",
         new Date(2012, 7, 10),
         (result) => {
+            expect(result.index).toBe(34);
             expect(result.text).toBe("end of August");
             expect(result.start.get("year")).toBe(2012);
             expect(result.start.get("month")).toBe(8);
@@ -302,8 +369,9 @@ test("Test - End of named month", () => {
         expect(result.start).toBeDate(new Date(2012, 6, 31, 12));
     });
 
+    // Same year as "July" on its own, which is the coming July here
     testSingleCase(chrono, "end of July", new Date(2024, 0, 15), (result) => {
-        expect(result.start).toBeDate(new Date(2023, 6, 31, 12));
+        expect(result.start).toBeDate(new Date(2024, 6, 31, 12));
     });
 
     testSingleCase(chrono, "end of February 2024", new Date(2023, 7, 10), (result, text) => {
@@ -316,9 +384,61 @@ test("Test - End of named month", () => {
         expect(result.start).toBeDate(new Date(2025, 9, 31, 12));
     });
 
+    // forwardDate picks the year first, so February ends on the 28th or 29th of that year
+    testSingleCase(chrono, "end of February", new Date(2024, 2, 15), { forwardDate: true }, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2025, 1, 28, 12));
+    });
+
+    testSingleCase(chrono, "end of February", new Date(2023, 2, 15), { forwardDate: true }, (result) => {
+        expect(result.start).toBeDate(new Date(2024, 1, 29, 12));
+    });
+
+    testSingleCase(chrono, "Wednesday, end of July", new Date(2024, 0, 15), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2024, 6, 31, 12));
+    });
+
+    // A stated day stays as it is, and "end of" is not taken into the result
+    testSingleCase(chrono, "end of July 10th", new Date(2024, 7, 10), (result) => {
+        expect(result.index).toBe(7);
+        expect(result.text).toBe("July 10th");
+        expect(result.start).toBeDate(new Date(2024, 6, 10, 12));
+    });
+
     testSingleCase(chrono, "end of october 2032", new Date(2024, 7, 10), (result, text) => {
         expect(result.text).toBe(text);
         expect(result.start).toBeDate(new Date(2032, 9, 31, 12));
+    });
+});
+
+test("Test - End of month in a range", () => {
+    testSingleCase(chrono, "from July to end of August", new Date(2025, 0, 15), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("July to end of August");
+        expect(result.start).toBeDate(new Date(2025, 6, 1, 12));
+        expect(result.end).toBeDate(new Date(2025, 7, 31, 12));
+    });
+
+    testSingleCase(chrono, "from June to end of August", new Date(2025, 0, 15), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("June to end of August");
+        expect(result.start).toBeDate(new Date(2025, 5, 1, 12));
+        expect(result.end).toBeDate(new Date(2025, 7, 31, 12));
+    });
+
+    // The year comes from the other side, and 2028 is a leap year
+    testSingleCase(chrono, "from end of February to March 10, 2028", new Date(2025, 0, 15), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("end of February to March 10, 2028");
+        expect(result.start).toBeDate(new Date(2028, 1, 29, 12));
+        expect(result.end).toBeDate(new Date(2028, 2, 10, 12));
+    });
+
+    testSingleCase(chrono, "July 10 to end of August", new Date(2025, 0, 15), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2025, 6, 10, 12));
+        expect(result.end).toBeDate(new Date(2025, 7, 31, 12));
     });
 });
 
