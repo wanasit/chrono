@@ -409,6 +409,25 @@ test("Test - Impossible Dates (Strict Mode)", () => {
     testUnexpectedResult(chrono.strict, "February 151998", new Date(2014, 7, 10));
 });
 
+test("Test - A longer number after the date is not the year", () => {
+    testSingleCase(chrono, "Meet me Oct 5 12345 Main Street", new Date(2012, 7, 10), (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("Oct 5");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(10);
+        expect(result.start.get("day")).toBe(5);
+    });
+});
+
+test("Test - The start of a word after the date is not an era", () => {
+    testSingleCase(chrono, "Oct 5 3 beds", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("Oct 5");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(10);
+        expect(result.start.get("day")).toBe(5);
+    });
+});
+
 test("Test - Impossible Dates (Casual Mode)", () => {
     testUnexpectedResult(chrono, "January 32, 2021", new Date(2020, 0, 1));
 
