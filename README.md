@@ -177,6 +177,20 @@ results[0].start.date();        // Sun Dec 14 2014 10:00:00 GMT-0600 (CST)
 results[0].end.date();  // Sun Dec 14 2014 11:00:00 GMT-0600 (CST)
 ```
 
+Use `isCertain` when you need to distinguish a calendar date in the
+input from a date Chrono inferred. For example, with Thursday, August 9,
+2012 as the reference, Chrono resolves `Monday` to August 6, but only the
+weekday was specified.
+
+```js
+const [result] = chrono.parse('Monday', new Date(2012, 7, 9));
+
+result.start.isCertain('weekday'); // true
+result.start.get('day');           // 6, inferred from the reference date
+result.start.isCertain('day');     // false
+result.start.isCertain('month');   // false
+```
+
 ### Strict vs Casual configuration
 
 Chrono comes with `strict` mode that parse only formal date patterns. 
