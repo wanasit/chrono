@@ -20,7 +20,11 @@ export default class ForwardDateRefiner implements Refiner {
         results.forEach((result) => {
             let refDate = context.reference.getDateWithAdjustedTimezone();
 
-            if (result.start.isOnlyTime() && context.reference.instant > result.start.date()) {
+            if (
+                result.start.isOnlyTime() &&
+                !result.tags().has("result/thisDay") &&
+                context.reference.instant > result.start.date()
+            ) {
                 const refDate = context.reference.getDateWithAdjustedTimezone();
                 const refFollowingDay = new Date(refDate);
                 refFollowingDay.setDate(refFollowingDay.getDate() + 1);

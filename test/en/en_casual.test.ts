@@ -546,3 +546,30 @@ test("Test - 'N days before today' and 'N days after today'", () => {
         expect(result.start).toBeDate(new Date(2012, 7, 14, 9));
     });
 });
+
+test("Test - 'this morning' stays on the same day with the forwardDate option", () => {
+    const options = { forwardDate: true };
+
+    testSingleCase(chrono.casual, "this morning", new Date(2012, 7, 10, 16, 30), options, (result) => {
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 6));
+    });
+
+    testSingleCase(chrono.casual, "I called this morning at 9am", new Date(2012, 7, 10, 16, 30), options, (result) => {
+        expect(result.index).toBe(9);
+        expect(result.text).toBe("this morning at 9am");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 9));
+    });
+
+    testSingleCase(chrono.casual, "from 9 to 11 this morning", new Date(2012, 7, 10, 16, 30), options, (result) => {
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 9));
+        expect(result.end).toBeDate(new Date(2012, 7, 10, 11));
+    });
+
+    testSingleCase(chrono.casual, "This afternoon", new Date(2012, 7, 10, 16, 30), options, (result) => {
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 15));
+    });
+
+    testSingleCase(chrono.casual, "morning", new Date(2012, 7, 10, 16, 30), options, (result) => {
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 6));
+    });
+});
