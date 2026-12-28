@@ -10,14 +10,17 @@ const PATTERN = new RegExp(
         "(?:(este|esta|pasado|pr[oó]ximo)\\s*)?" +
         `(${matchAnyPattern(WEEKDAY_DICTIONARY)})` +
         "(?:\\s*(?:\\,|\\)|\\）))?" +
-        "(?:\\s*(este|esta|pasado|pr[óo]ximo)\\s*semana)?" +
+        "(?:\\s*(este|esta|pasado|pr[óo]ximo)\\s*semana|" +
+        // e.g. "viernes pasado", but not "viernes, pasado mañana" (the day after tomorrow)
+        "\\s+(pasado|pr[óo]ximo)(?!\\s+ma[ñn]ana))?" +
         "(?=\\W|\\d|$)",
     "i"
 );
 
 const PREFIX_GROUP = 1;
 const WEEKDAY_GROUP = 2;
-const POSTFIX_GROUP = 3;
+const POSTFIX_WEEK_GROUP = 3;
+const POSTFIX_GROUP = 4;
 
 export default class ESWeekdayParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(): RegExp {
@@ -32,13 +35,13 @@ export default class ESWeekdayParser extends AbstractParserWithWordBoundaryCheck
         }
 
         const prefix = match[PREFIX_GROUP];
-        const postfix = match[POSTFIX_GROUP];
+        const postfix = match[POSTFIX_WEEK_GROUP] || match[POSTFIX_GROUP];
         let norm = prefix || postfix || "";
         norm = norm.toLowerCase();
 
         let modifier = null;
         if (norm == "pasado") {
-            modifier = "this";
+            modifier = "last";
         } else if (norm == "próximo" || norm == "proximo") {
             modifier = "next";
         } else if (norm == "este") {
