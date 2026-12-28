@@ -703,3 +703,50 @@ test("Test - Timezone offset still applies to a date when it can't be a time", f
         expect(result.start.get("timezoneOffset")).toBe(360);
     });
 });
+
+test("Test - Date and time separated by '@' or '|'", () => {
+    testSingleCase(chrono, "Mar 15 @ 8:00 PM - 10:00 PM", new Date(2026, 1 - 1, 10, 8), (result, text) => {
+        expect(result.text).toBe(text);
+
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(3);
+        expect(result.start.get("day")).toBe(15);
+        expect(result.start.get("hour")).toBe(20);
+        expect(result.start.get("minute")).toBe(0);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+
+        expect(result.end.get("year")).toBe(2026);
+        expect(result.end.get("month")).toBe(3);
+        expect(result.end.get("day")).toBe(15);
+        expect(result.end.get("hour")).toBe(22);
+        expect(result.end.get("minute")).toBe(0);
+        expect(result.end.get("meridiem")).toBe(Meridiem.PM);
+    });
+
+    testSingleCase(chrono, "Jul 3 | 6:50 PM ", new Date(2026, 1 - 1, 10, 8), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("Jul 3 | 6:50 PM");
+
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(7);
+        expect(result.start.get("day")).toBe(3);
+        expect(result.start.get("hour")).toBe(18);
+        expect(result.start.get("minute")).toBe(50);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+
+        expect(result.end).toBeNull();
+    });
+
+    testSingleCase(chrono, "Dec 22, 2026 @ 1:00 PM", new Date(2026, 1 - 1, 10, 8), (result, text) => {
+        expect(result.text).toBe(text);
+
+        expect(result.start.get("year")).toBe(2026);
+        expect(result.start.get("month")).toBe(12);
+        expect(result.start.get("day")).toBe(22);
+        expect(result.start.get("hour")).toBe(13);
+        expect(result.start.get("minute")).toBe(0);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+
+        expect(result.end).toBeNull();
+    });
+});
