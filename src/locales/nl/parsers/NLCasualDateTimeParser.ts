@@ -58,19 +58,23 @@ export default class NLCasualDateTimeParser extends AbstractParserWithWordBounda
             case "ochtend":
                 component.imply("meridiem", Meridiem.AM);
                 component.imply("hour", 6);
+                component.addTag("casualReference/morning");
                 break;
             case "middag":
-                component.imply("meridiem", Meridiem.AM);
+                component.imply("meridiem", Meridiem.PM);
                 component.imply("hour", 12);
+                component.addTag("casualReference/afternoon");
                 break;
             case "namiddag":
                 component.imply("meridiem", Meridiem.PM);
                 component.imply("hour", 15);
+                component.addTag("casualReference/afternoon");
                 break;
 
             case "avond":
                 component.imply("meridiem", Meridiem.PM);
                 component.imply("hour", 20);
+                component.addTag("casualReference/evening");
                 break;
         }
 

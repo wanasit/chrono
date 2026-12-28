@@ -30,7 +30,7 @@ export default class NLCasualTimeParser extends AbstractParserWithWordBoundaryCh
                 break;
 
             case "avond":
-            case "'s avonds'":
+            case "'s avonds":
                 component.imply("meridiem", Meridiem.PM);
                 component.imply("hour", 20);
                 component.addTag("casualReference/evening");
