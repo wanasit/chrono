@@ -8,7 +8,7 @@ const PATTERN = new RegExp(
         Object.keys(NUMBER).join("") +
         "]+|半|几)(?:\\s*)" +
         "(?:个)?" +
-        "(秒(?:钟)?|分钟|小时|钟|日|天|星期|礼拜|月|年)" +
+        "(秒(?:钟)?|分钟|小时|钟|日|天|星期|礼拜|周|月|年)" +
         "(?:(?:之|过)?后|(?:之)?内)",
     "i"
 );
@@ -51,10 +51,10 @@ export default class ZHHansDeadlineFormatParser extends AbstractParserWithWordBo
         const unit = match[UNIT_GROUP];
         const unitAbbr = unit[0];
 
-        if (unitAbbr.match(/[日天星礼月年]/)) {
+        if (unitAbbr.match(/[日天星礼周月年]/)) {
             if (unitAbbr == "日" || unitAbbr == "天") {
                 duration.day = number;
-            } else if (unitAbbr == "星" || unitAbbr == "礼") {
+            } else if (unitAbbr == "星" || unitAbbr == "礼" || unitAbbr == "周") {
                 duration.week = number;
             } else if (unitAbbr == "月") {
                 duration.month = number;

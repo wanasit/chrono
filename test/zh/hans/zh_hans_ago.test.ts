@@ -95,3 +95,21 @@ test("Test - Ago expression at the beginning of the text", function () {
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("Test - Simplified Chinese Ago Expression with 周 as week", function () {
+    testSingleCase(chrono.zh.hans, "两周前", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("两周前");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 6, 27, 12);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+
+    testSingleCase(chrono.zh.hans, "3周之前", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("3周之前");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 6, 20, 12);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+});
