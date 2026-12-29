@@ -1,5 +1,6 @@
 export const NUMBER = {
     "零": 0,
+    "〇": 0,
     "一": 1,
     "二": 2,
     "兩": 2,
@@ -27,6 +28,11 @@ export const WEEKDAY_OFFSET = {
 };
 
 export function zhStringToNumber(text: string) {
+    // With a zero and no 十/廿/卅 the digits are positional, e.g. "二〇" is 20
+    if (/[零〇]/.test(text) && !/[十廿卅]/.test(text)) {
+        return zhStringToYear(text);
+    }
+
     let number = 0;
 
     for (let i = 0; i < text.length; i++) {

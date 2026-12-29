@@ -174,6 +174,16 @@ test("Test - Untested suffix", function () {
     });
 });
 
+test("Test - Deadline expression with 〇 as a positional zero", function () {
+    testSingleCase(chrono.zh.hans, "二〇分钟后", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("二〇分钟后");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 7, 10, 12, 34);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+});
+
 test("Test - Deadline expression at the beginning of the text", function () {
     // The leading Chinese numeral must not be consumed as a word boundary.
     testSingleCase(chrono.zh.hans, "十五天后", new Date(2012, 7, 10, 12, 14), (result) => {
