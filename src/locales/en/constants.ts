@@ -225,10 +225,14 @@ const COMPOUND_INTEGER_PATTERN = `${matchAnyPattern(TENS_WORD_DICTIONARY)}${NUMB
 const BELOW_HUNDRED_PATTERN = `(?:${COMPOUND_INTEGER_PATTERN}|${matchAnyPattern(INTEGER_WORD_DICTIONARY)})`;
 const HUNDREDS_PATTERN = `(?:a|${matchAnyPattern(DIGIT_WORD_DICTIONARY)})${NUMBER_SEPARATOR}hundred(?:${NUMBER_SEPARATOR}(?:and${NUMBER_SEPARATOR})?${BELOW_HUNDRED_PATTERN})?`;
 const INTEGER_WORD_PATTERN = `(?:${HUNDREDS_PATTERN}|${BELOW_HUNDRED_PATTERN})\\b`;
-export const NUMBER_PATTERN = `(?:${INTEGER_WORD_PATTERN}|[0-9]+|[0-9]+\\.[0-9]+|half(?:\\s{0,2}an?)?|an?\\b(?:\\s{0,2}few)?|few|several|the|a?\\s{0,2}couple\\s{0,2}(?:of)?)`;
+export const NUMBER_PATTERN = `(?:(?:${INTEGER_WORD_PATTERN}|[0-9]+)(?:\\s{1,2}and\\s{1,2}an?\\s{1,2}half)?|[0-9]+\\.[0-9]+|half(?:\\s{0,2}an?)?|an?\\b(?:\\s{0,2}few)?|few|several|the|a?\\s{0,2}couple\\s{0,2}(?:of)?)`;
 
 export function parseNumberPattern(match: string): number {
     const num = match.toLowerCase().replace(NUMBER_SEPARATOR_REGEX, " ");
+    const andAHalfMatch = num.match(/\s+and\s+an?\s+half$/);
+    if (andAHalfMatch) {
+        return parseNumberPattern(num.slice(0, andAHalfMatch.index)) + 0.5;
+    }
     if (INTEGER_WORD_DICTIONARY[num] !== undefined) {
         return INTEGER_WORD_DICTIONARY[num];
     } else if (num === "a" || num === "an" || num == "the") {
@@ -317,13 +321,22 @@ const NUMBER_WORD_START = new RegExp(`^${INTEGER_WORD_PATTERN}`, "i");
 // Guard against a smaller quantity at the end of an unsupported number.
 const COMPLETE_NUMBER_WORD = `(?:${COMPOUND_INTEGER_PATTERN}|${matchAnyPattern(TEEN_WORD_DICTIONARY)})`;
 const NUMBER_WORD_GAP = "[\\s\\u2010\\u2011-]{1,3}";
+const OTHER_NUMBER_WORDS = "zero|hundred|thousand|million|billion";
 const NUMBER_WORD_END = new RegExp(
-    `\\b(?:${COMPLETE_NUMBER_WORD}|${matchAnyPattern(TENS_WORD_DICTIONARY)}|zero|hundred|thousand|million|billion)(?:${NUMBER_WORD_GAP}and)?${NUMBER_WORD_GAP}$`,
+    `\\b(?:${COMPLETE_NUMBER_WORD}|${matchAnyPattern(TENS_WORD_DICTIONARY)}|${OTHER_NUMBER_WORDS})(?:${NUMBER_WORD_GAP}and)?${NUMBER_WORD_GAP}$`,
     "i"
 );
 const SEPARATE_NUMBER_END = new RegExp(`\\b${COMPLETE_NUMBER_WORD}[ \\t\\u00a0]{1,3}$`, "i");
+const FRACTION_PREFIX = new RegExp(
+    `\\b(?:${matchAnyPattern(INTEGER_WORD_DICTIONARY)}|${OTHER_NUMBER_WORDS})\\s{1,2}and\\s{1,2}an?\\s{1,2}$`,
+    "i"
+);
 
 export function parseDuration(timeunitText: string, textBefore = ""): null | Duration {
+    // A rejected "two thousand thirty and a half" can be retried at "half".
+    if (/^half\b/i.test(timeunitText) && FRACTION_PREFIX.test(textBefore)) {
+        return null;
+    }
     const number = textBefore && NUMBER_WORD_START.exec(timeunitText);
     if (number && NUMBER_WORD_END.test(textBefore)) {
         // A teen or a compound like twenty-one cannot absorb a following one to nineteen.

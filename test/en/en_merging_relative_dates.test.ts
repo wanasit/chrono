@@ -18,6 +18,17 @@ test("Test - Single Expression", function () {
         expect(result.start).toBeDate(new Date(2022, 2 - 1, 15, 0));
     });
 
+    testSingleCase(chrono.casual, "a week from tomorrow", new Date(2022, 2 - 1, 2), (result) => {
+        expect(result.text).toBe("a week from tomorrow");
+        expect(result.start).toBeDate(new Date(2022, 2 - 1, 10, 0));
+    });
+
+    testSingleCase(chrono.casual, "10 days from Dec 1", new Date(2022, 2 - 1, 2), (result) => {
+        expect(result.text).toBe("10 days from Dec 1");
+        expect(result.start.get("month")).toBe(12);
+        expect(result.start.get("day")).toBe(11);
+    });
+
     testSingleCase(chrono.casual, "2 months before 02/02", new Date(2022, 2 - 1, 2), (result) => {
         expect(result.text).toBe("2 months before 02/02");
 
@@ -66,4 +77,18 @@ test("Test - Weekday does not contradict a relative-offset date", () => {
             }
         }
     }
+});
+
+test("Test - Relative date after a date keeps the reference timezone", () => {
+    // Mar 1 to Mar 15, 2024 crosses the US DST change, so these only fail on a US system timezone
+    const reference = { instant: new Date("2024-02-20T12:00:00Z"), timezone: "JST" };
+    testSingleCase(chrono, "2 weeks after 2024-03-01", reference, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date("2024-03-15T12:00:00+09:00"));
+    });
+
+    testSingleCase(chrono, "2 weeks after 2024-03-01", new Date(2024, 2 - 1, 20, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result).toBeDate(new Date(2024, 3 - 1, 15, 12));
+    });
 });

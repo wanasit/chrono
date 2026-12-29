@@ -42,6 +42,14 @@ function followingTimePatten(followingPhase: string, followingSuffix: string) {
     );
 }
 
+function isAttachedTimezoneOffset(text: string): boolean {
+    const match = text.match(/^-(\d{2})(?::(\d{2}))?$/);
+    if (!match) {
+        return false;
+    }
+    return parseInt(match[1]) * 60 + parseInt(match[2] || "0") <= 14 * 60;
+}
+
 const HOUR_GROUP = 2;
 const MINUTE_GROUP = 3;
 const SECOND_GROUP = 4;
@@ -115,7 +123,9 @@ export abstract class AbstractTimeExpressionParser implements Parser {
         if (
             !followingMatch ||
             // Pattern "YY.YY -XXXX" is more like timezone offset
-            followingMatch[0].match(/^\s*([+-])\s*\d{3,4}$/)
+            followingMatch[0].match(/^\s*([+-])\s*\d{3,4}$/) ||
+            // Pattern "HH:MM:SS-HH:MM" or "HH:MM:SS-HH" (e.g. Python or PostgreSQL output) is timezone offset
+            (match[SECOND_GROUP] != null && isAttachedTimezoneOffset(followingMatch[0]))
         ) {
             return this.checkAndReturnWithoutFollowingPattern(result);
         }
@@ -299,12 +309,15 @@ export abstract class AbstractTimeExpressionParser implements Parser {
                     if (result.start.get("hour") == 12) {
                         result.start.assign("hour", 0);
                     }
-                } else {
+                } else if (result.start.get("hour") == 12) {
                     result.start.imply("meridiem", Meridiem.PM);
-
-                    if (result.start.get("hour") != 12) {
-                        result.start.assign("hour", result.start.get("hour") + 12);
-                    }
+                } else if ((result.start.get("hour") + 12) * 60 + result.start.get("minute") <= hour * 60 + minute) {
+                    // e.g. "8 - 11pm"
+                    result.start.imply("meridiem", Meridiem.PM);
+                    result.start.assign("hour", result.start.get("hour") + 12);
+                } else {
+                    // e.g. "9 - 5pm", the start would be after the end in PM
+                    result.start.imply("meridiem", Meridiem.AM);
                 }
             }
         }
@@ -324,6 +337,10 @@ export abstract class AbstractTimeExpressionParser implements Parser {
                     components.assign("hour", hour + 12);
                     components.assign("meridiem", Meridiem.PM);
                 }
+            } else if (result.start.isCertain("meridiem") && hour > 0 && hour < result.start.get("hour")) {
+                // 10am - 1 (pm)
+                components.assign("hour", hour + 12);
+                components.imply("meridiem", Meridiem.PM);
             } else if (hour > 12) {
                 components.imply("meridiem", Meridiem.PM);
             } else if (hour <= 12) {

@@ -2,6 +2,19 @@ import * as chrono from "../../src/";
 import { testSingleCase, testUnexpectedResult } from "../test_util";
 import { Meridiem } from "../../src/";
 
+test("Test - 'last night' uses the reference timezone calendar", () => {
+    const local = new Date(2012, 7, 1, 4);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is last night", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("last night");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(7);
+        expect(result.start.get("day")).toBe(31);
+    });
+});
+
 test("Test - Single Expression", () => {
     testSingleCase(chrono.casual, "The Deadline is now", new Date(2012, 7, 10, 8, 9, 10, 11), (result) => {
         expect(result.index).toBe(16);
@@ -186,6 +199,24 @@ test("Test - Combined Expression", () => {
         expect(result.start.get("hour")).toBe(12);
 
         expect(result.start).toBeDate(new Date(2012, 8 - 1, 11, 12));
+    });
+});
+
+test("Midnight to noon keeps both times on the day of the coming midnight", () => {
+    testSingleCase(chrono.casual, "from midnight to noon", new Date(2024, 11, 31, 10), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("midnight to noon");
+        expect(result.start).toBeDate(new Date(2025, 0, 1, 0));
+        expect(result.end).toBeDate(new Date(2025, 0, 1, 12));
+    });
+});
+
+test("Noon to midnight ends the following day even when parsed early in the morning", () => {
+    testSingleCase(chrono.casual, "from noon to midnight", new Date(2024, 0, 31, 1), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("noon to midnight");
+        expect(result.start).toBeDate(new Date(2024, 0, 31, 12));
+        expect(result.end).toBeDate(new Date(2024, 1, 1, 0));
     });
 });
 

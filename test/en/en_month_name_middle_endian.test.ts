@@ -2,6 +2,19 @@ import * as chrono from "../../src";
 import { testSingleCase, testWithExpectedDate, testUnexpectedResult } from "../test_util";
 import { configuration } from "../../src/locales/en";
 
+test("Test - 'Feb 15' uses the reference timezone calendar", () => {
+    const local = new Date(2021, 7, 16, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is Feb 15", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("Feb 15");
+        expect(result.start.get("year")).toBe(2022);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(15);
+    });
+});
+
 test("Test - Single Expression", () => {
     testSingleCase(chrono, "She is getting married soon (July 2017).", (result) => {
         expect(result.start).not.toBeNull();
@@ -161,6 +174,17 @@ test("Test - Single Expression", () => {
         expect(result.start.get("month")).toBe(12);
         expect(result.start.get("day")).toBe(21);
     });
+});
+
+test("Test - Dotted May before the day (Issue #292)", () => {
+    testSingleCase(chrono, "May. 9, 2019", new Date(2020, 0, 1), (result) => {
+        expect(result.text).toBe("May. 9, 2019");
+        expect(result.start).toBeDate(new Date(2019, 4, 9, 12));
+    });
+});
+
+test("Test - A sentence ending in the verb may is not a date", () => {
+    testUnexpectedResult(chrono, "If you want to leave, you may.", new Date(2020, 0, 1));
 });
 
 test("Test - Single expression with separators", () => {
