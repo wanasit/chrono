@@ -10,7 +10,10 @@ const PATTERN = new RegExp(
     "(?:(?:\\,|\\(|\\（)\\s*)?" +
         "(?:on\\s*?)?" +
         "(?:(this|last|past|next)\\s*)?" +
-        `(${matchAnyPattern(WEEKDAY_DICTIONARY)}|weekend|weekday)` +
+        `(?:(${matchAnyPattern(WEEKDAY_DICTIONARY)})` +
+        // Do not consume "after the next" in "Monday after the next meeting".
+        "(?:\\s+(after\\s+(?:the\\s+)?next)(?=\\s*(?:$|[,.!?;:)]|at\\b|\\d)))?" +
+        "|(weekend|weekday))" +
         "(?:\\s*(?:\\,|\\)|\\）))?" +
         "(?:\\s*(?:of\\s*)?(this|last|past|next)\\s*week)?" +
         "(?=\\W|$)",
@@ -19,7 +22,9 @@ const PATTERN = new RegExp(
 
 const PREFIX_GROUP = 1;
 const WEEKDAY_GROUP = 2;
-const POSTFIX_GROUP = 3;
+const AFTER_NEXT_GROUP = 3;
+const WEEKEND_OR_WEEKDAY_GROUP = 4;
+const POSTFIX_GROUP = 5;
 
 export default class ENWeekdayParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(): RegExp {
@@ -29,6 +34,7 @@ export default class ENWeekdayParser extends AbstractParserWithWordBoundaryCheck
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents | null {
         const prefix = match[PREFIX_GROUP];
         const postfix = match[POSTFIX_GROUP];
+        const afterNext = !!match[AFTER_NEXT_GROUP];
         let modifierWord = prefix || postfix;
         modifierWord = modifierWord || "";
         modifierWord = modifierWord.toLowerCase();
@@ -36,13 +42,13 @@ export default class ENWeekdayParser extends AbstractParserWithWordBoundaryCheck
         let modifier = null;
         if (modifierWord == "last" || modifierWord == "past") {
             modifier = "last";
-        } else if (modifierWord == "next") {
+        } else if (modifierWord == "next" || afterNext) {
             modifier = "next";
         } else if (modifierWord == "this") {
             modifier = "this";
         }
 
-        const weekday_word = match[WEEKDAY_GROUP].toLowerCase();
+        const weekday_word = (match[WEEKDAY_GROUP] || match[WEEKEND_OR_WEEKDAY_GROUP]).toLowerCase();
         let weekday;
         if (WEEKDAY_DICTIONARY[weekday_word] !== undefined) {
             weekday = WEEKDAY_DICTIONARY[weekday_word];
@@ -72,6 +78,12 @@ export default class ENWeekdayParser extends AbstractParserWithWordBoundaryCheck
             return null;
         }
 
-        return createParsingComponentsAtWeekday(context.reference, weekday, modifier);
+        const components = createParsingComponentsAtWeekday(context.reference, weekday, modifier);
+        if (afterNext) {
+            // Resolve "next Monday" as usual, then move one calendar week further.
+            components.addDurationAsImplied({ week: 1 });
+            components.assign("weekday", weekday);
+        }
+        return components;
     }
 }
