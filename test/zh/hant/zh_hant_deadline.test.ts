@@ -192,3 +192,11 @@ test("Test - Traditional Chinese Deadline Expression with 週 as week", function
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("半日後 preserves the time across midnight", function () {
+    testSingleCase(chrono.zh.hant, "半日後", new Date(2012, 7, 10, 19, 14), (result) => {
+        expect(result.text).toBe("半日後");
+        expect(result.start.date()).toEqual(new Date(2012, 7, 11, 7, 14));
+        expect(result.start.isCertain("hour")).toBe(true);
+    });
+});

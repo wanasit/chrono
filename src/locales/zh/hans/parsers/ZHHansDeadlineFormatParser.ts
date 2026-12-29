@@ -51,7 +51,9 @@ export default class ZHHansDeadlineFormatParser extends AbstractParserWithWordBo
         const unit = match[UNIT_GROUP];
         const unitAbbr = unit[0];
 
-        if (unitAbbr.match(/[日天星礼周月年]/)) {
+        if (number === 0.5 && (unitAbbr == "日" || unitAbbr == "天")) {
+            duration.hour = 12;
+        } else if (unitAbbr.match(/[日天星礼周月年]/)) {
             if (unitAbbr == "日" || unitAbbr == "天") {
                 duration.day = number;
             } else if (unitAbbr == "星" || unitAbbr == "礼" || unitAbbr == "周") {
@@ -67,9 +69,7 @@ export default class ZHHansDeadlineFormatParser extends AbstractParserWithWordBo
             result.start.assign("month", date.getMonth() + 1);
             result.start.assign("day", date.getDate());
             return result;
-        }
-
-        if (unitAbbr == "秒") {
+        } else if (unitAbbr == "秒") {
             duration.second = number;
         } else if (unitAbbr == "分") {
             duration.minute = number;
