@@ -2,10 +2,35 @@ import { ParsingContext } from "../../../chrono";
 import { ParsingComponents, ParsingResult } from "../../../results";
 import { Meridiem } from "../../../types";
 import { AbstractTimeExpressionParser } from "../../../common/parsers/AbstractTimeExpressionParser";
+import { TIME_UNITS_NO_ABBR_PATTERN, TIME_UNITS_PATTERN } from "../constants";
 
 export default class ENTimeExpressionParser extends AbstractTimeExpressionParser {
     constructor(strictMode) {
         super(strictMode);
+    }
+
+    extract(context: ParsingContext, match: RegExpMatchArray): ParsingResult {
+        const result = super.extract(context, match);
+        if (!result || result.end) {
+            return result;
+        }
+
+        // "from 5pm" overlaps "[2 hours from]" because both consume "from".
+        // Leave "from" on the duration so ENMergeRelativeFollowByDateRefiner can join them.
+        const fromPrefix = result.text.match(/^from\s+/i);
+        if (!fromPrefix) {
+            return result;
+        }
+
+        const durationPattern = this.strictMode ? TIME_UNITS_NO_ABBR_PATTERN : TIME_UNITS_PATTERN;
+        const preceding = context.text.substring(0, result.index);
+        if (!new RegExp(`(?:${durationPattern})\\s{0,5}$`, "i").test(preceding)) {
+            return result;
+        }
+
+        result.index += fromPrefix[0].length;
+        result.text = result.text.substring(fromPrefix[0].length);
+        return result;
     }
 
     followingPhase(): string {
