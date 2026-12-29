@@ -273,7 +273,7 @@ export const TIME_UNIT_DICTIONARY: { [word: string]: Timeunit } = {
 
 export const NUMBER_PATTERN = `(?:${matchAnyPattern(
     INTEGER_WORD_DICTIONARY
-)}|[0-9]+|[0-9]+\\.[0-9]+|mezz[oa]?(?:\\s{0,2})?|un(?:'|\\s{0,2})?|qualche|alcuni|paio\\s{0,2}(?:di)?)`;
+)}|[0-9]+|[0-9]+\\.[0-9]+|mezz(?:['’]|[oa]?\\s{0,2})|un(?:'|\\s{0,2})?|qualche|alcuni|paio\\s{0,2}(?:di)?)`;
 
 export function parseNumberPattern(match: string): number {
     const num = match.toLowerCase();
