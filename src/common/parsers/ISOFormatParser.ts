@@ -69,6 +69,14 @@ export default class ISOFormatParser extends AbstractParserWithWordBoundaryCheck
                         minuteOffset = parseInt(match[TZD_MINUTE_OFFSET_GROUP]);
                     }
                     offset = Math.abs(hourOffset) * 60 + minuteOffset;
+                    // No timezone has an offset greater than 14 hours, and the
+                    // minute part must be a real minute. Disregard an
+                    // impossible offset (e.g. +25:00 or +10:60) instead of
+                    // silently shifting the timestamp by it, matching
+                    // ExtractTimezoneOffsetRefiner.
+                    if (minuteOffset > 59 || offset > 14 * 60) {
+                        return components.addTag("parser/ISOFormatParser");
+                    }
                     if (match[TZD_HOUR_OFFSET_GROUP][0] === "-" && offset !== 0) {
                         offset = -offset;
                     }
