@@ -703,3 +703,25 @@ test("Test - Timezone offset still applies to a date when it can't be a time", f
         expect(result.start.get("timezoneOffset")).toBe(360);
     });
 });
+
+test("Test - Time range to an ISO date and time", () => {
+    testSingleCase(chrono, "2026-10-05 22:00 to 2026-10-06 02:00", new Date(2026, 3 - 1, 1, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2026, 10 - 1, 5, 22));
+        expect(result.end).toBeDate(new Date(2026, 10 - 1, 6, 2));
+    });
+});
+
+test("Test - Time range until an ISO date and time, inside a sentence", () => {
+    testSingleCase(
+        chrono,
+        "Maintenance window: 2026-10-05 10:00 until 2026-10-06 02:00.",
+        new Date(2026, 3 - 1, 1, 12),
+        (result) => {
+            expect(result.index).toBe(20);
+            expect(result.text).toBe("2026-10-05 10:00 until 2026-10-06 02:00");
+            expect(result.start).toBeDate(new Date(2026, 10 - 1, 5, 10));
+            expect(result.end).toBeDate(new Date(2026, 10 - 1, 6, 2));
+        }
+    );
+});
