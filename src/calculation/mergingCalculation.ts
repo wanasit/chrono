@@ -76,6 +76,18 @@ export function mergeDateTimeComponent(
         dateTimeComponent.imply("meridiem", timeComponent.get("meridiem"));
     }
 
+    // Tonight's PM hint would turn midnight's hour 0 into noon and pin the date
+    // to today. Drop that hint and keep midnight's implied date, as plain "midnight" does.
+    const tonightMidnight =
+        dateComponent.tags().has("casualReference/tonight") && timeComponent.tags().has("casualReference/midnight");
+
+    if (tonightMidnight) {
+        dateTimeComponent.delete(["day", "month", "year", "weekday", "meridiem"]);
+        dateTimeComponent.imply("day", timeComponent.get("day"));
+        dateTimeComponent.imply("month", timeComponent.get("month"));
+        dateTimeComponent.imply("year", timeComponent.get("year"));
+    }
+
     if (dateTimeComponent.get("meridiem") == Meridiem.PM && dateTimeComponent.get("hour") < 12) {
         if (timeComponent.isCertain("hour")) {
             dateTimeComponent.assign("hour", dateTimeComponent.get("hour") + 12);
