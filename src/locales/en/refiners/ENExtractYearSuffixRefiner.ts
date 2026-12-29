@@ -2,7 +2,7 @@ import { ParsingContext, Refiner } from "../../../chrono";
 import { ParsingResult } from "../../../results";
 import { YEAR_PATTERN, parseYear } from "../constants";
 
-const YEAR_SUFFIX_PATTERN = new RegExp(`^\\s*(${YEAR_PATTERN})`, "i");
+const YEAR_SUFFIX_PATTERN = new RegExp(`^\\s*(${YEAR_PATTERN})(?!\\w)`, "i");
 const YEAR_GROUP = 1;
 export default class ENExtractYearSuffixRefiner implements Refiner {
     refine(context: ParsingContext, results: ParsingResult[]): ParsingResult[] {
