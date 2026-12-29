@@ -164,3 +164,34 @@ test("Test - ISO 8601 with negative zero offset (-00:00)", function () {
         expect(result.start).toBeDate(new Date("2026-01-01T12:00:00.000Z"));
     });
 });
+
+test("Test - ISO 8601 with an offset beyond 14 hours disregards the offset", function () {
+    testSingleCase(chrono, "2026-01-15T10:00:00+25:00", new Date(2012, 7, 8), (result) => {
+        expect(result.text).toBe("2026-01-15T10:00:00+25:00");
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+        expect(result.start).toBeDate(new Date("2026-01-15T10:00:00"));
+    });
+});
+
+test("Test - ISO 8601 with an offset minute of 60 disregards the offset", function () {
+    testSingleCase(chrono, "2026-01-15T10:00:00+10:60", new Date(2012, 7, 8), (result) => {
+        expect(result.text).toBe("2026-01-15T10:00:00+10:60");
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+        expect(result.start).toBeDate(new Date("2026-01-15T10:00:00"));
+    });
+});
+
+test("Test - Time with a suffix offset minute of 60 disregards the offset", function () {
+    testSingleCase(chrono, "10:00+10:60", new Date(2012, 7, 8), (result) => {
+        expect(result.text).toBe("10:00");
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+    });
+});
+
+test("Test - ISO 8601 with the maximum +14:00 offset", function () {
+    testSingleCase(chrono, "2026-01-15T10:00:00+14:00", new Date(2012, 7, 8), (result) => {
+        expect(result.text).toBe("2026-01-15T10:00:00+14:00");
+        expect(result.start.get("timezoneOffset")).toBe(14 * 60);
+        expect(result.start).toBeDate(new Date("2026-01-14T20:00:00.000Z"));
+    });
+});
