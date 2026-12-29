@@ -11,6 +11,7 @@ import { Component, ParsedResult, ParsingOption, ParsingReference, Meridiem, Wee
 import SlashDateFormatParser from "../../common/parsers/SlashDateFormatParser";
 import PTWeekdayParser from "./parsers/PTWeekdayParser";
 import PTTimeExpressionParser from "./parsers/PTTimeExpressionParser";
+import PTSpecificTimeExpressionParser from "./parsers/PTSpecificTimeExpressionParser";
 import PTMergeDateTimeRefiner from "./refiners/PTMergeDateTimeRefiner";
 import PTMergeDateRangeRefiner from "./refiners/PTMergeDateRangeRefiner";
 import PTMonthNameLittleEndianParser from "./parsers/PTMonthNameLittleEndianParser";
@@ -52,6 +53,7 @@ export function createConfiguration(strictMode = true, littleEndian = true): Con
                 new SlashDateFormatParser(littleEndian),
                 new PTWeekdayParser(),
                 new PTTimeExpressionParser(),
+                new PTSpecificTimeExpressionParser(),
                 new PTMonthNameLittleEndianParser(),
             ],
             refiners: [new PTMergeDateTimeRefiner(), new PTMergeDateRangeRefiner()],
