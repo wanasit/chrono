@@ -4,8 +4,7 @@ import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/
 import * as references from "../../../common/casualReferences";
 
 // "nay", "mai" and "qua" name a day only after a time of day, as in "sáng mai" or "tối qua"
-const PATTERN =
-    /(hôm nay|hôm qua|hôm kia|ngày mai|ngày kia|bây giờ|lúc này|(?<=(?:sáng|trưa|chiều|tối|đêm)\s+)(?:nay|mai|qua))(?=\W|$)/i;
+const PATTERN = /(hôm nay|hôm qua|hôm kia|ngày mai|ngày kia|bây giờ|lúc này|nay|mai|qua)(?=\W|$)/i;
 
 export default class VICasualDateParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(): RegExp {
@@ -13,7 +12,15 @@ export default class VICasualDateParser extends AbstractParserWithWordBoundaryCh
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents {
-        switch (match[1].toLowerCase()) {
+        const keyword = match[1].toLowerCase();
+        if (
+            /^(?:nay|mai|qua)$/.test(keyword) &&
+            !/(?:sáng|trưa|chiều|tối|đêm)\s+$/i.test(context.text.slice(0, match.index))
+        ) {
+            return null;
+        }
+
+        switch (keyword) {
             case "bây giờ":
             case "lúc này":
                 return references.now(context.reference);
