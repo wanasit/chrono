@@ -7,9 +7,7 @@ import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/
 import { createParsingComponentsAtWeekday } from "../../../calculation/weekdays";
 
 const PATTERN = new RegExp(
-    // "lần thứ 2" is "the second time", not a Monday
-    "(?<!(?:lần|hạng)\\s+)" +
-        "(" +
+    "(" +
         matchAnyPattern(WEEKDAY_DICTIONARY) +
         ")" +
         // 'sau khi' is a conjunction ("after when") — exclude via negative lookahead
@@ -27,6 +25,9 @@ export default class VIWeekdayParser extends AbstractParserWithWordBoundaryCheck
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents {
+        // "lần thứ 2" is "the second time", not a Monday.
+        if (/(?:lần|hạng)\s+$/i.test(context.text.slice(0, match.index))) return null;
+
         const dowText = match[WEEKDAY_GROUP].toLowerCase();
         const dow = WEEKDAY_DICTIONARY[dowText];
         if (dow === undefined) return null;
@@ -55,5 +56,8 @@ function createParsingComponentsInWeek(context: ParsingContext, dow: Weekday, we
 
     const components = context.createParsingComponents().addDurationAsImplied({ day });
     components.assign("weekday", dow);
+    if (weekOffset < 0) {
+        components.addTag("result/lastWeekday");
+    }
     return components;
 }
