@@ -2,9 +2,11 @@ import { Parser, ParsingContext } from "../../../chrono";
 import { Meridiem } from "../../../types";
 import * as references from "../../../common/casualReferences";
 
-// The lookbehinds skip the three-day words (しあさって, さきおととい, 明明後日).
 const PATTERN =
-    /一昨日|(?<!さき)おととい|(?<!明)明後日|(?<!し|やの)あさって|今日|きょう|本日|ほんじつ|昨日|きのう|明日|あした|今夜|こんや|今夕|こんゆう|今晩|こんばん|今朝|けさ/i;
+    /一昨日|おととい|明後日|あさって|今日|きょう|本日|ほんじつ|昨日|きのう|明日|あした|今夜|こんや|今夕|こんゆう|今晩|こんばん|今朝|けさ/i;
+
+// Three-day words that end in a shorter day word.
+const SKIPPED_WORDS = /(?:先一昨日|さきおととい|明明後日|(?:し|やの)あさって)$/;
 
 function normalizeTextToKanji(text: string) {
     switch (text) {
@@ -39,6 +41,10 @@ export default class JPCasualDateParser implements Parser {
     }
 
     extract(context: ParsingContext, match: RegExpMatchArray) {
+        if (SKIPPED_WORDS.test(context.text.substring(0, match.index + match[0].length))) {
+            return null;
+        }
+
         const text = normalizeTextToKanji(match[0]);
 
         const components = context.createParsingComponents();

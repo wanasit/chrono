@@ -56,6 +56,7 @@ test("Test - Single Expression", function () {
 
     testUnexpectedResult(chrono.ja, "しあさって");
     testUnexpectedResult(chrono.ja, "やのあさって");
+    testUnexpectedResult(chrono.ja, "先一昨日");
     testUnexpectedResult(chrono.ja, "さきおととい");
     testUnexpectedResult(chrono.ja, "明明後日");
 
