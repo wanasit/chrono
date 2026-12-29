@@ -1,6 +1,41 @@
 import * as chrono from "../../src";
 import { testSingleCase } from "../test_util";
 
+test("English - Monday after the next", function () {
+    const refDate = new Date(2012, 7, 9);
+    testSingleCase(chrono.casual, "Meet on Monday after the next.", refDate, (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("on Monday after the next");
+        expect(result.start).toBeDate(new Date(2012, 7, 20, 12));
+        expect(result.start.isCertain("weekday")).toBe(true);
+        expect(result.start.isCertain("day")).toBe(false);
+    });
+});
+
+test("English - Monday after next", function () {
+    const refDate = new Date(2012, 7, 9);
+    testSingleCase(chrono.casual, "Monday after next", refDate, (result) => {
+        expect(result.text).toBe("Monday after next");
+        expect(result.start).toBeDate(new Date(2012, 7, 20, 12));
+    });
+});
+
+test("English - Friday after next with a time across New Year", function () {
+    const refDate = new Date(2025, 11, 22);
+    testSingleCase(chrono.casual, "Friday after next at 3pm", refDate, (result) => {
+        expect(result.text).toBe("Friday after next at 3pm");
+        expect(result.start).toBeDate(new Date(2026, 0, 9, 15));
+    });
+});
+
+test("English - next modifies another noun", function () {
+    const refDate = new Date(2012, 7, 9);
+    testSingleCase(chrono.casual, "Monday after the next meeting", refDate, (result) => {
+        expect(result.text).toBe("Monday");
+        expect(result.start).toBeDate(new Date(2012, 7, 6, 12));
+    });
+});
+
 test("Test - Single Expression", function () {
     testSingleCase(chrono.casual, "Monday", new Date(2012, 7, 9), (result) => {
         expect(result.index).toBe(0);
