@@ -57,7 +57,7 @@ export default class ESMonthNameParser extends AbstractParserWithWordBoundaryChe
             const year = parseYear(match[YEAR_GROUP]);
             result.start.assign("year", year);
         } else {
-            const year = findYearClosestToRef(context.refDate, 1, month);
+            const year = findYearClosestToRef(context.reference, 1, month);
             result.start.imply("year", year);
         }
 

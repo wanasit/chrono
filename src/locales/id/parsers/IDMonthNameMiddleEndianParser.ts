@@ -51,7 +51,7 @@ export default class IDMonthNameMiddleEndianParser extends AbstractParserWithWor
         if (match[YEAR_GROUP]) {
             components.assign("year", parseYear(match[YEAR_GROUP]));
         } else {
-            components.imply("year", findYearClosestToRef(context.refDate, day, month));
+            components.imply("year", findYearClosestToRef(context.reference, day, month));
         }
 
         if (!match[DATE_TO_GROUP]) {

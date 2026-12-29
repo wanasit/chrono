@@ -42,7 +42,7 @@ export default class IDMonthNameParser extends AbstractParserWithWordBoundaryChe
         if (match[YEAR_GROUP]) {
             components.assign("year", parseYear(match[YEAR_GROUP]));
         } else {
-            components.imply("year", findYearClosestToRef(context.refDate, 1, month));
+            components.imply("year", findYearClosestToRef(context.reference, 1, month));
         }
 
         return components;
