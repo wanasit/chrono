@@ -53,9 +53,22 @@ export default class ForwardDateRefiner implements Refiner {
                 });
 
                 if (result.end && result.start.date() > result.end.date()) {
-                    let daysToAdd = getDaysForwardToWeekday(refDate, result.start.get("weekday")) || 7;
-                    const forwardedWeekday = addDuration(refDate, { day: daysToAdd });
-                    implySimilarDate(result.end, forwardedWeekday);
+                    if (result.end.isOnlyWeekdayComponent()) {
+                        const endDaysToAdd = getDaysForwardToWeekday(forwardedWeekday, result.end.get("weekday"));
+                        let forwardedEnd = addDuration(forwardedWeekday, { day: endDaysToAdd });
+                        implySimilarDate(result.end, forwardedEnd);
+                        if (result.start.date() > result.end.date()) {
+                            forwardedEnd = addDuration(forwardedEnd, { day: 7 });
+                            implySimilarDate(result.end, forwardedEnd);
+                        }
+                    } else if (result.end.isOnlyTime()) {
+                        let forwardedEnd = new Date(forwardedWeekday);
+                        implySimilarDate(result.end, forwardedEnd);
+                        if (result.start.date() > result.end.date()) {
+                            forwardedEnd = addDuration(forwardedEnd, { day: 1 });
+                            implySimilarDate(result.end, forwardedEnd);
+                        }
+                    }
                     context.debug(() => {
                         console.log(`${this.constructor.name} adjusted ${result} weekday (${result.end})`);
                     });
