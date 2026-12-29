@@ -3,10 +3,7 @@ import { ParsingComponents } from "../../../results";
 import { WEEKDAY_OFFSET } from "../constants";
 import { createParsingComponentsAtWeekday } from "../../../calculation/weekdays";
 
-const PATTERN = new RegExp(
-    "((?<prefix>前の|次の|今週))?(?<weekday>" + Object.keys(WEEKDAY_OFFSET).join("|") + ")(?:曜日|曜)",
-    "i"
-);
+const PATTERN = new RegExp("(前の|次の|今週)?(" + Object.keys(WEEKDAY_OFFSET).join("|") + ")(?:曜日|曜)", "i");
 
 export default class JPWeekdayParser implements Parser {
     pattern(): RegExp {
@@ -14,11 +11,11 @@ export default class JPWeekdayParser implements Parser {
     }
 
     extract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents {
-        const dayOfWeek = match.groups.weekday;
+        const dayOfWeek = match[2];
         const offset = WEEKDAY_OFFSET[dayOfWeek];
         if (offset === undefined) return null;
 
-        const prefix = match.groups.prefix || "";
+        const prefix = match[1] || "";
 
         let modifier = null;
         if (prefix.match(/前の/)) {

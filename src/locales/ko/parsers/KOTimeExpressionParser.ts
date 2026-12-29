@@ -12,13 +12,13 @@ import { HOUR_WORD, parseHour } from "../constants";
  * - Without any of these, the hour is kept as written and the meridiem is only implied ("3시" = 3:00 AM, implied).
  */
 const PATTERN = new RegExp(
-    "(?:(?<period>오전|오후|새벽|아침|점심|낮|저녁|밤)\\s*)?" +
-        "(?<hour>\\d{1,2}|" +
+    "(?:(오전|오후|새벽|아침|점심|낮|저녁|밤)\\s*)?" +
+        "(\\d{1,2}|" +
         Object.keys(HOUR_WORD)
             .sort((a, b) => b.length - a.length)
             .join("|") +
         ")\\s*시(?!간)" +
-        "(?:\\s*(?:(?<half>반)|(?<minute>\\d{1,2})\\s*분))?",
+        "(?:\\s*(?:(반)|(\\d{1,2})\\s*분))?",
     "i"
 );
 
@@ -30,14 +30,14 @@ export default class KOTimeExpressionParser implements Parser {
     }
 
     extract(context: ParsingContext, match: RegExpMatchArray) {
-        let hour = parseHour(match.groups.hour);
-        const minute = match.groups.half ? 30 : match.groups.minute ? parseInt(match.groups.minute) : 0;
+        let hour = parseHour(match[2]);
+        const minute = match[3] ? 30 : match[4] ? parseInt(match[4]) : 0;
         if (hour === undefined || hour > 24 || minute > 59) {
             return null;
         }
 
         const components = context.createParsingComponents();
-        const period = match.groups.period;
+        const period = match[1];
         if (period) {
             const isAM = AM_PERIODS.includes(period);
             if (period === "밤" && hour === 12) {

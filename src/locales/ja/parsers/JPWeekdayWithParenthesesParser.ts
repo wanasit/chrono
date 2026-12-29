@@ -3,7 +3,7 @@ import { ParsingComponents } from "../../../results";
 import { WEEKDAY_OFFSET } from "../constants";
 import { createParsingComponentsAtWeekday } from "../../../calculation/weekdays";
 
-const PATTERN = new RegExp("(?:\\(|\\（)(?<weekday>" + Object.keys(WEEKDAY_OFFSET).join("|") + ")(?:\\)|\\）)", "i");
+const PATTERN = new RegExp("(?:\\(|\\（)(" + Object.keys(WEEKDAY_OFFSET).join("|") + ")(?:\\)|\\）)", "i");
 
 /**
  * Weekday with parentheses in Japanese
@@ -17,7 +17,7 @@ export default class JPWeekdayWithParenthesesParser implements Parser {
     }
 
     extract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents {
-        const dayOfWeek = match.groups.weekday;
+        const dayOfWeek = match[1];
         const offset = WEEKDAY_OFFSET[dayOfWeek];
         if (offset === undefined) return null;
         return createParsingComponentsAtWeekday(context.reference, offset);
