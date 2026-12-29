@@ -1,6 +1,19 @@
 import * as chrono from "../../src";
 import { testSingleCase, testUnexpectedResult } from "../test_util";
 
+test("Test - '15 Feb' uses the reference timezone calendar", () => {
+    const local = new Date(2021, 7, 16, 22);
+    // The reference timezone is 3 hours ahead of the system timezone.
+    const reference = { instant: local, timezone: -local.getTimezoneOffset() + 180 };
+    testSingleCase(chrono, "Deadline is 15 Feb", reference, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("15 Feb");
+        expect(result.start.get("year")).toBe(2022);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(15);
+    });
+});
+
 test("Test - Single expression", () => {
     testSingleCase(chrono, "10 August 2012", new Date(2012, 7, 10), (result) => {
         expect(result.start).not.toBeNull();
@@ -420,6 +433,20 @@ test("Test - Forward Option", () => {
         expect(result.end.get("month")).toBe(8);
         expect(result.end.get("day")).toBe(19);
     });
+});
+
+test("Test - forward date with unknown year uses the reference instant", () => {
+    testSingleCase(
+        chrono.casual,
+        "9 October at 5pm",
+        { instant: new Date("2026-10-09T23:00:00Z"), timezone: -420 },
+        { forwardDate: true },
+        (result) => {
+            expect(result.text).toBe("9 October at 5pm");
+            expect(result.start.get("year")).toBe(2026);
+            expect(result.start).toBeDate(new Date("2026-10-10T00:00:00Z"));
+        }
+    );
 });
 
 test("Test - Impossible Dates (Strict Mode)", function () {

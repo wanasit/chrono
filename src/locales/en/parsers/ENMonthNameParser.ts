@@ -10,7 +10,7 @@ const PATTERN = new RegExp(
         `(${matchAnyPattern(MONTH_DICTIONARY)})` +
         `\\s*` +
         `(?:` +
-        `(?:,|-|of)?\\s*(${YEAR_PATTERN})?` +
+        `(?:,|-|of)?\\s*(${YEAR_PATTERN})` +
         ")?" +
         "(?=[^\\s\\w]|\\s+[^0-9]|\\s+$|$)",
     "i"
@@ -35,14 +35,17 @@ export default class ENMonthNameParser extends AbstractParserWithWordBoundaryChe
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
         const monthName = match[MONTH_NAME_GROUP].toLowerCase();
 
-        // skip some unlikely words "jan", "mar", ..
-        if (match[0].length <= 3 && !FULL_MONTH_NAME_DICTIONARY[monthName]) {
+        // Trailing whitespace at the end of the input doesn't make "Jan" or "Mar" less ambiguous.
+        const atEnd = match.index + match[0].length === context.text.length;
+        const text = atEnd ? match[0].trimEnd() : match[0];
+        if (text.length <= 3 && !FULL_MONTH_NAME_DICTIONARY[monthName]) {
             return null;
         }
 
+        // The pattern may end on whitespace before punctuation (e.g. "Nov - Dec"); keep it out of the text.
         const result = context.createParsingResult(
             match.index + (match[PREFIX_GROUP] || "").length,
-            match.index + match[0].length
+            match.index + match[0].trimEnd().length
         );
         result.start.imply("day", 1);
         result.start.addTag("parser/ENMonthNameParser");
@@ -61,7 +64,7 @@ export default class ENMonthNameParser extends AbstractParserWithWordBoundaryChe
             const year = parseYear(match[YEAR_GROUP]);
             result.start.assign("year", year);
         } else {
-            const year = findYearClosestToRef(context.refDate, 1, month);
+            const year = findYearClosestToRef(context.reference, 1, month);
             result.start.imply("year", year);
         }
 

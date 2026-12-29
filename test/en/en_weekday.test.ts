@@ -104,6 +104,16 @@ test("Test - Single Expression", function () {
     );
 });
 
+test("Test - Merging a weekday preserves the date parser's tags", () => {
+    testSingleCase(chrono.casual, "Meeting: Monday, July 22, 2024.", new Date(2024, 6, 1), (result) => {
+        expect(result.index).toBe(9);
+        expect(result.text).toBe("Monday, July 22, 2024");
+        expect(result.start).toBeDate(new Date(2024, 6, 22, 12));
+        expect(result.start.get("weekday")).toBe(1);
+        expect(result.tags()).toContain("parser/ENMonthNameMiddleEndianParser");
+    });
+});
+
 test("Test - Weekday casual `This` guessing", function () {
     testSingleCase(chrono.casual, "This Saturday", new Date("Tue Aug 2 2022"), (result) => {
         expect(result.start.get("day")).toBe(6);
@@ -590,6 +600,45 @@ test("Test - forward dates only option", () => {
             expect(result.end.get("year")).toBe(2019);
             expect(result.end.get("month")).toBe(6);
             expect(result.end.get("day")).toBe(17);
+        }
+    );
+
+    testSingleCase(chrono.casual, "last Monday", new Date(2012, 7, 9), { forwardDate: true }, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(6);
+        expect(result.start.get("weekday")).toBe(1);
+    });
+
+    testSingleCase(chrono.casual, "last Monday at 9am", new Date(2012, 7, 9), { forwardDate: true }, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 6, 9));
+    });
+});
+
+test("Test - forward weekday before the reference time", () => {
+    testSingleCase(
+        chrono.casual,
+        "Friday at 3pm",
+        { instant: new Date("2026-10-09T23:00:00Z"), timezone: -420 },
+        { forwardDate: true },
+        (result) => {
+            expect(result.text).toBe("Friday at 3pm");
+            expect(result.start).toBeDate(new Date("2026-10-16T22:00:00Z"));
+        }
+    );
+});
+
+test("Test - forward weekday after the reference time", () => {
+    testSingleCase(
+        chrono.casual,
+        "Friday at 5pm",
+        { instant: new Date("2026-10-09T23:00:00Z"), timezone: -420 },
+        { forwardDate: true },
+        (result) => {
+            expect(result.text).toBe("Friday at 5pm");
+            expect(result.start).toBeDate(new Date("2026-10-10T00:00:00Z"));
         }
     );
 });
