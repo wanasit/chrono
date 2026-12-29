@@ -1,6 +1,23 @@
 import * as chrono from "../../../src";
 import { testSingleCase } from "../../test_util";
 
+test("Parse a quarter past the hour", () => {
+    testSingleCase(chrono.zh.hans, "我下午三点一刻出发", new Date(2025, 4, 8, 9), (result) => {
+        expect(result.index).toBe(1);
+        expect(result.text).toBe("下午三点一刻");
+        expect(result.start.date()).toEqual(new Date(2025, 4, 8, 15, 15));
+    });
+});
+
+test("Parse quarter hours at both ends of a time range", () => {
+    testSingleCase(chrono.zh.hans, "值班9点三刻到10点一刻", new Date(2025, 4, 8, 8), (result) => {
+        expect(result.index).toBe(2);
+        expect(result.text).toBe("9点三刻到10点一刻");
+        expect(result.start.date()).toEqual(new Date(2025, 4, 8, 9, 45));
+        expect(result.end.date()).toEqual(new Date(2025, 4, 8, 10, 15));
+    });
+});
+
 test("Test - Single Expression", function () {
     testSingleCase(chrono.zh.hans, "我上午6点13分打游戏", new Date(2012, 7, 10), (result) => {
         expect(result.index).toBe(1);
