@@ -22,11 +22,7 @@ const DAY_ALONE =
     "|(?:에|엔|은|는|도|나|이나|쯤)(?![가-힣])|에는|까지|부터)";
 
 const PATTERN = new RegExp(
-    "(?:(?<week>지난|저번|이번|다다음|다음|담)\\s*주\\s*)?" +
-        "(?<weekday>[일월화수목금토])" +
-        "(?:(?<suffix>요일|욜)|" +
-        DAY_ALONE +
-        ")",
+    "(?:(지난|저번|이번|다다음|다음|담)\\s*주\\s*)?" + "([일월화수목금토])" + "(?:(요일|욜)|" + DAY_ALONE + ")",
     "i"
 );
 
@@ -36,9 +32,9 @@ export default class KOWeekdayParser implements Parser {
     }
 
     extract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents {
-        const weekday = WEEKDAY_OFFSET[match.groups.weekday] as Weekday;
-        const week = match.groups.week;
-        if (!week && !match.groups.suffix) {
+        const weekday = WEEKDAY_OFFSET[match[2]] as Weekday;
+        const week = match[1];
+        if (!week && !match[3]) {
             return null;
         }
         // "일" right before another character is usually not Sunday ("일정" schedule, "일요일" is fine)

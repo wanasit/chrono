@@ -3,7 +3,7 @@ import { AbstractParserWithWordBoundaryChecking } from "../../../../common/parse
 import { ParsingResult } from "../../../../results";
 import { WEEKDAY_OFFSET } from "../constants";
 
-const PATTERN = new RegExp("(?:星期|礼拜|周)(?<weekday>" + Object.keys(WEEKDAY_OFFSET).join("|") + ")");
+const PATTERN = new RegExp("(?:星期|礼拜|周)(" + Object.keys(WEEKDAY_OFFSET).join("|") + ")");
 
 export default class ZHHansWeekdayParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(): RegExp {
@@ -13,7 +13,7 @@ export default class ZHHansWeekdayParser extends AbstractParserWithWordBoundaryC
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingResult {
         const result = context.createParsingResult(match.index, match[0]);
 
-        const dayOfWeek = match.groups.weekday;
+        const dayOfWeek = match[1];
         const offset = WEEKDAY_OFFSET[dayOfWeek];
         if (offset === undefined) return null;
 

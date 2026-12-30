@@ -3,9 +3,7 @@ import { AbstractParserWithWordBoundaryChecking } from "../../../../common/parse
 import { ParsingResult } from "../../../../results";
 import { WEEKDAY_OFFSET } from "../constants";
 
-const PATTERN = new RegExp(
-    "(?<prefix>上|今|下|這|呢)(?:個)?(?:星期|禮拜|週)(?<weekday>" + Object.keys(WEEKDAY_OFFSET).join("|") + ")"
-);
+const PATTERN = new RegExp("(上|今|下|這|呢)(?:個)?(?:星期|禮拜|週)(" + Object.keys(WEEKDAY_OFFSET).join("|") + ")");
 
 export default class ZHHantRelationWeekdayParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(): RegExp {
@@ -15,12 +13,12 @@ export default class ZHHantRelationWeekdayParser extends AbstractParserWithWordB
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingResult {
         const result = context.createParsingResult(match.index, match[0]);
 
-        const dayOfWeek = match.groups.weekday;
+        const dayOfWeek = match[2];
         const offset = WEEKDAY_OFFSET[dayOfWeek];
         if (offset === undefined) return null;
 
         let modifier = null;
-        const prefix = match.groups.prefix;
+        const prefix = match[1];
 
         if (prefix == "上") {
             modifier = "last";
