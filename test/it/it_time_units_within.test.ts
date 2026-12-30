@@ -53,3 +53,12 @@ test("Test - Negative cases", function () {
 
     testUnexpectedResult(chrono.it, "numero di 5 ore");
 });
+
+test("Test - Half a unit written with an apostrophe", function () {
+    for (const text of ["tra mezz'ora", "tra mezz’ora"]) {
+        testSingleCase(chrono.it, text, new Date(2012, 7, 10, 12, 14), (result) => {
+            expect(result.text).toBe(text);
+            expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
+        });
+    }
+});
