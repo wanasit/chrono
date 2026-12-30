@@ -188,3 +188,17 @@ test("Test - Minus '-' sign", () => {
         expect(result.start.get("minute")).toBe(14);
     });
 });
+
+test("Russian half-year reminders advance six calendar months", () => {
+    const ref = new Date(2025, 3, 22, 7, 53, 38, 314);
+    const expected = new Date(2025, 9, 22, 7, 53, 38, 314);
+    testSingleCase(chrono.ru, "через пол года", ref, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.date()).toEqual(expected);
+    });
+    testSingleCase(chrono.ru, "напомни через полгода", ref, (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("через полгода");
+        expect(result.start.date()).toEqual(expected);
+    });
+});
