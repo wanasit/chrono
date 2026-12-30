@@ -225,6 +225,51 @@ test("Test - Time range expression", function () {
     });
 });
 
+test("Parse an English between time range in a sentence", () => {
+    testSingleCase(chrono, "Meet between 5 pm and 6 pm for coffee", new Date(2024, 0, 31, 12), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("between 5 pm and 6 pm");
+        expect(result.start).toBeDate(new Date(2024, 0, 31, 17));
+        expect(result.end).toBeDate(new Date(2024, 0, 31, 18));
+    });
+});
+
+test("Parse a strict between range across midnight", () => {
+    testSingleCase(chrono.strict, "Between 11:30 PM and 1 AM", new Date(2024, 0, 31, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2024, 0, 31, 23, 30));
+        expect(result.end).toBeDate(new Date(2024, 1, 1, 1));
+    });
+});
+
+test("Infer the starting meridiem in a between range", () => {
+    testSingleCase(chrono, "between 5 and 6 pm", new Date(2024, 0, 31, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(17);
+        expect(result.end.get("hour")).toBe(18);
+    });
+});
+
+test("Parse a between range with 24-hour clock times", () => {
+    testSingleCase(chrono, "between 17:15 and 18:30", new Date(2024, 0, 31, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2024, 0, 31, 17, 15));
+        expect(result.end).toBeDate(new Date(2024, 0, 31, 18, 30));
+    });
+});
+
+test("Do not read a count as a between time range", () => {
+    testUnexpectedResult(chrono, "between 5 and 6 people", new Date(2024, 0, 31, 12));
+});
+
+test("Do not start a range with and alone", () => {
+    testSingleCase(chrono, "5 and 6 pm", new Date(2024, 0, 31, 12), (result) => {
+        expect(result.index).toBe(6);
+        expect(result.text).toBe("6 pm");
+        expect(result.end).toBeNull();
+    });
+});
+
 test("Test - Time non-range expression", function () {
     testSingleCase(chrono, "10:00:00 - 15/15", new Date(2016, 10 - 1, 1, 8), (result, text) => {
         expect(result.text).toBe("10:00:00");
@@ -274,6 +319,33 @@ test("Test - Casual time number expression", function () {
     });
 });
 
+test("Test - Uppercase afternoon in a sentence", () => {
+    testSingleCase(chrono, "Meet at 3:30 IN THE AFTERNOON.", new Date(2025, 0, 15, 8), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("at 3:30 IN THE AFTERNOON");
+        expect(result.start.get("hour")).toBe(15);
+        expect(result.start.get("minute")).toBe(30);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+    });
+});
+
+test("Test - Mixed case night", () => {
+    testSingleCase(chrono, "11 at Night", new Date(2025, 0, 15, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(23);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+    });
+});
+
+test("Test - Explicit morning in title case", () => {
+    testSingleCase(chrono, "6 in the Morning", new Date(2025, 0, 15, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(6);
+        expect(result.start.isCertain("meridiem")).toBe(true);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
 test("Test - Time range's meridiem handling", function () {
     testSingleCase(chrono, "10 - 11 at night", new Date(2016, 10 - 1, 1, 8), (result, text) => {
         expect(result.text).toBe(text);
@@ -315,6 +387,29 @@ test("Test - Time range's meridiem handling", function () {
         expect(result.end.get("month")).toBe(10);
         expect(result.end.get("day")).toBe(1);
         expect(result.end.get("hour")).toBe(23);
+        expect(result.end.get("meridiem")).toBe(Meridiem.PM);
+    });
+
+    testSingleCase(chrono, "9 to 5pm", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(1);
+        expect(result.start.get("hour")).toBe(9);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+
+        expect(result.end.get("day")).toBe(1);
+        expect(result.end.get("hour")).toBe(17);
+        expect(result.end.get("meridiem")).toBe(Meridiem.PM);
+    });
+
+    testSingleCase(chrono, "from 11:30 to 1pm", new Date(2016, 10 - 1, 1, 8), (result) => {
+        expect(result.text).toBe("from 11:30 to 1pm");
+        expect(result.start.get("day")).toBe(1);
+        expect(result.start.get("hour")).toBe(11);
+        expect(result.start.get("minute")).toBe(30);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+
+        expect(result.end.get("day")).toBe(1);
+        expect(result.end.get("hour")).toBe(13);
         expect(result.end.get("meridiem")).toBe(Meridiem.PM);
     });
 
@@ -454,6 +549,45 @@ test("Test - Time range to the next day", () => {
     });
 });
 
+test("Test - Time range from a morning start to an earlier bare end hour", () => {
+    testSingleCase(chrono, "10am-1:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("10am-1:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 13, 30));
+        expect(result.end.get("meridiem")).toBe(Meridiem.PM);
+    });
+
+    testSingleCase(chrono, "from 8am until 4", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("from 8am until 4");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 8));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 16));
+    });
+
+    testSingleCase(chrono, "tomorrow 10am-1:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("tomorrow 10am-1:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 19, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 19, 13, 30));
+    });
+
+    testSingleCase(chrono, "12pm-1:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("12pm-1:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 12));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 13, 30));
+    });
+
+    testSingleCase(chrono, "10am-10:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("10am-10:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 18, 10, 30));
+    });
+
+    testSingleCase(chrono, "10am-0:30", new Date(2018, 4 - 1, 18, 10), (result) => {
+        expect(result.text).toBe("10am-0:30");
+        expect(result.start).toBeDate(new Date(2018, 4 - 1, 18, 10));
+        expect(result.end).toBeDate(new Date(2018, 4 - 1, 19, 0, 30));
+    });
+});
+
 test("Test - Parsing causal positive cases", function () {
     testSingleCase(chrono.casual, "at 1", (result) => {
         expect(result.text).toBe("at 1");
@@ -576,4 +710,68 @@ test("Test - Test - Forward time calculation 'forwardDate' flag in different tim
             expect(result.start.get("hour")).toBe(1);
         }
     );
+});
+
+test("Test - Time after a date and a dash is not a timezone offset", function () {
+    testSingleCase(chrono, "06/16/2022-05:00 PM", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("month")).toBe(6);
+        expect(result.start.get("day")).toBe(16);
+        expect(result.start.get("hour")).toBe(17);
+        expect(result.start.get("minute")).toBe(0);
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+    });
+
+    testSingleCase(chrono, "05/31/2024-13:15", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(31);
+        expect(result.start.get("hour")).toBe(13);
+        expect(result.start.get("minute")).toBe(15);
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+    });
+
+    testSingleCase(chrono, "June 16, 2022-05:00 PM", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(16);
+        expect(result.start.get("hour")).toBe(17);
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+    });
+});
+
+test("Test - Timezone offset still applies to a date when it can't be a time", function () {
+    testSingleCase(chrono, "June 16, 2022 -0500", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(16);
+        expect(result.start.get("timezoneOffset")).toBe(-300);
+    });
+
+    testSingleCase(chrono, "06/16/2022 -05:00", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(16);
+        expect(result.start.get("timezoneOffset")).toBe(-300);
+    });
+
+    testSingleCase(chrono, "06/16/2022 +05:00", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(16);
+        expect(result.start.get("timezoneOffset")).toBe(300);
+    });
+
+    testSingleCase(chrono, "June 16, 2022 GMT-05:00", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(16);
+        expect(result.start.get("timezoneOffset")).toBe(-300);
+    });
+
+    testSingleCase(chrono, "2002-09-24-06:00", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(24);
+        expect(result.start.get("timezoneOffset")).toBe(-360);
+    });
+
+    testSingleCase(chrono, "2002-09-24+06:00", new Date(2016, 10 - 1, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(24);
+        expect(result.start.get("timezoneOffset")).toBe(360);
+    });
 });

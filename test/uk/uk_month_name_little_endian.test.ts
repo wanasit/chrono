@@ -128,6 +128,32 @@ test("Test - year 90's parsing", () => {
     });
 });
 
+test("Test - year with the abbreviation р.", () => {
+    testSingleCase(chrono.uk, "1 січня 2026 р.", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("1 січня 2026 р.");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 12));
+    });
+});
+
+test("Test - year with the abbreviation р. followed by time", () => {
+    testSingleCase(chrono.uk, "1 січня 2026 р. о 13:30", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("1 січня 2026 р. о 13:30");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 13, 30));
+    });
+    testSingleCase(chrono.uk, "Зустріч: четвер, 1 січня 2026 р. о 9:05", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(9);
+        expect(result.text).toBe("четвер, 1 січня 2026 р. о 9:05");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 9, 5));
+    });
+    testSingleCase(chrono.uk, "1 січ. 2026 р., 13:30", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("1 січ. 2026 р., 13:30");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 13, 30));
+    });
+});
+
 test("Test - Forward Option", () => {
     testSingleCase(chrono.uk.casual, "22-23 лют в 7", new Date(2016, 3 - 1, 15), { forwardDate: true }, (result) => {
         expect(result.index).toBe(0);

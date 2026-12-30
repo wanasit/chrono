@@ -56,6 +56,44 @@ test("Test - D th\u00e1ng M n\u0103m YYYY (no ng\u00e0y prefix)", () => {
     });
 });
 
+test("Test - D th\u00e1ng M, YYYY (year after a comma)", () => {
+    testSingleCase(chrono.vi, "1 th\u00e1ng 1, 2026", REF, (r) => {
+        expect(r.text).toBe("1 th\u00e1ng 1, 2026");
+        expect(r.start.isCertain("year")).toBe(true);
+        expect(r.start).toBeDate(new Date(2026, 0, 1, 12));
+    });
+
+    testSingleCase(chrono.vi, "H\u1ecdp v\u00e0o 15 th\u00e1ng 3, 2013 nh\u00e9", REF, (r) => {
+        expect(r.index).toBe(8);
+        expect(r.text).toBe("15 th\u00e1ng 3, 2013");
+        expect(r.start).toBeDate(new Date(2013, 2, 15, 12));
+    });
+});
+
+test("Test - D th\u00e1ng M, YYYY with a weekday", () => {
+    testSingleCase(chrono.vi, "Th\u1ee9 N\u0103m, 1 th\u00e1ng 1, 2026", REF, (r) => {
+        expect(r.text).toBe("Th\u1ee9 N\u0103m, 1 th\u00e1ng 1, 2026");
+        expect(r.start.get("weekday")).toBe(4);
+        expect(r.start).toBeDate(new Date(2026, 0, 1, 12));
+    });
+});
+
+test("Test - D th\u00e1ng M, YYYY with a time", () => {
+    testSingleCase(chrono.vi, "l\u00fac 13:30 1 th\u00e1ng 1, 2026", REF, (r) => {
+        expect(r.text).toBe("l\u00fac 13:30 1 th\u00e1ng 1, 2026");
+        expect(r.start).toBeDate(new Date(2026, 0, 1, 13, 30));
+    });
+});
+
+test("Test - D th\u00e1ng M, followed by a number that is not a year", () => {
+    testSingleCase(chrono.vi, "ng\u00e0y 15 th\u00e1ng 3, 5 ng\u01b0\u1eddi", REF, (r) => {
+        expect(r.text).toBe("ng\u00e0y 15 th\u00e1ng 3");
+        expect(r.start.isCertain("year")).toBe(false);
+        expect(r.start.get("day")).toBe(15);
+        expect(r.start.get("month")).toBe(3);
+    });
+});
+
 test("Test - Date without year implies closest year", () => {
     testSingleCase(chrono.vi, "ng\u00e0y 15 th\u00e1ng 3", REF, (r) => {
         expect(r.start.get("day")).toBe(15);

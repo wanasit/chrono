@@ -117,6 +117,32 @@ test("Test - little endian date followed by time", () => {
     });
 });
 
+test("Test - year with the abbreviation г.", () => {
+    testSingleCase(chrono.ru, "1 января 2026 г.", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("1 января 2026 г.");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 12));
+    });
+});
+
+test("Test - year with the abbreviation г. followed by time", () => {
+    testSingleCase(chrono.ru, "1 января 2026 г. в 13:30", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("1 января 2026 г. в 13:30");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 13, 30));
+    });
+    testSingleCase(chrono.ru, "Встреча: четверг, 1 января 2026 г. в 9:05", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(9);
+        expect(result.text).toBe("четверг, 1 января 2026 г. в 9:05");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 9, 5));
+    });
+    testSingleCase(chrono.ru, "1 янв. 2026 г., 13:30", new Date(2025, 7 - 1, 7, 15), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("1 янв. 2026 г., 13:30");
+        expect(result.start).toBeDate(new Date(2026, 1 - 1, 1, 13, 30));
+    });
+});
+
 test("Test - year 90's parsing", () => {
     testSingleCase(chrono.ru, "03 авг 96", new Date(2012, 7, 10), (result) => {
         expect(result.index).toBe(0);

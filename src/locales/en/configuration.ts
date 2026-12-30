@@ -1,5 +1,6 @@
 import { Configuration } from "../../chrono";
 
+import ENTimeUnitRangeParser from "./parsers/ENTimeUnitRangeParser";
 import ENTimeUnitWithinFormatParser from "./parsers/ENTimeUnitWithinFormatParser";
 import ENMonthNameLittleEndianParser from "./parsers/ENMonthNameLittleEndianParser";
 import ENMonthNameMiddleEndianParser from "./parsers/ENMonthNameMiddleEndianParser";
@@ -8,6 +9,7 @@ import ENYearMonthDayParser from "./parsers/ENYearMonthDayParser";
 import ENYearMonthNameParser from "./parsers/ENYearMonthNameParser";
 import ENSlashMonthFormatParser from "./parsers/ENSlashMonthFormatParser";
 import ENTimeExpressionParser from "./parsers/ENTimeExpressionParser";
+import ENBetweenTimeExpressionParser from "./parsers/ENBetweenTimeExpressionParser";
 import ENTimeUnitAgoFormatParser from "./parsers/ENTimeUnitAgoFormatParser";
 import ENTimeUnitLaterFormatParser from "./parsers/ENTimeUnitLaterFormatParser";
 import ENMergeDateRangeRefiner from "./refiners/ENMergeDateRangeRefiner";
@@ -59,11 +61,13 @@ export default class ENDefaultConfiguration {
                 parsers: [
                     new SlashDateFormatParser(littleEndian),
                     new ENTimeUnitWithinFormatParser(strictMode),
+                    new ENTimeUnitRangeParser(strictMode),
                     new ENMonthNameLittleEndianParser(),
                     new ENMonthNameMiddleEndianParser(/*shouldSkipYearLikeDate=*/ littleEndian),
                     new ENWeekdayParser(),
                     new ENSlashMonthFormatParser(),
                     new ENTimeExpressionParser(strictMode),
+                    new ENBetweenTimeExpressionParser(strictMode),
                     new ENTimeUnitAgoFormatParser(strictMode),
                     new ENTimeUnitLaterFormatParser(strictMode),
                     new ENYearMonthNameParser(),

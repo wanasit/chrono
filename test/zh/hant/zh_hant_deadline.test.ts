@@ -135,6 +135,16 @@ test("Test - Single Expression", function () {
     });
 });
 
+test("Test - Deadline expression with 〇 as a positional zero", function () {
+    testSingleCase(chrono.zh.hant, "二〇分鐘後", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("二〇分鐘後");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 7, 10, 12, 34);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+});
+
 test("Test - Deadline expression at the beginning of the text", function () {
     // The leading Chinese numeral must not be consumed as a word boundary.
     testSingleCase(chrono.zh.hant, "十五天後", new Date(2012, 7, 10, 12, 14), (result) => {
@@ -161,6 +171,24 @@ test("Test - Deadline expression at the beginning of the text", function () {
 
         const resultDate = result.start.date();
         const expectDate = new Date(2012, 7, 20, 12);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+});
+
+test("Test - Traditional Chinese Deadline Expression with 週 as week", function () {
+    testSingleCase(chrono.zh.hant, "兩週後", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("兩週後");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 7, 24, 12);
+        expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
+    });
+
+    testSingleCase(chrono.zh.hant, "2週內", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("2週內");
+
+        const resultDate = result.start.date();
+        const expectDate = new Date(2012, 7, 24, 12);
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });

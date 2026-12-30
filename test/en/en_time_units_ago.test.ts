@@ -97,6 +97,12 @@ test("Test - Single Expression", function () {
         expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 44));
     });
 
+    testSingleCase(chrono, "a half hour ago", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("a half hour ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 44));
+    });
+
     testSingleCase(chrono, "12 hours ago I did something", new Date(2012, 7, 10, 12, 14), (result) => {
         expect(result.index).toBe(0);
         expect(result.text).toBe("12 hours ago");
@@ -181,6 +187,32 @@ test("Test - Single Expression", function () {
         expect(result.start.get("meridiem")).toBe(Meridiem.PM);
 
         expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 13));
+    });
+});
+
+test("Test - Number and a half", function () {
+    testSingleCase(chrono, "2 and a half hours ago", new Date(2024, 2, 10, 12, 0), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("2 and a half hours ago");
+        expect(result.start).toBeDate(new Date(2024, 2, 10, 9, 30));
+    });
+
+    testSingleCase(chrono, "one and a half hours ago", new Date(2024, 2, 10, 12, 0), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("one and a half hours ago");
+        expect(result.start).toBeDate(new Date(2024, 2, 10, 10, 30));
+    });
+
+    testSingleCase(chrono, "two and a half days ago", new Date(2024, 2, 10, 12, 0), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("two and a half days ago");
+        expect(result.start).toBeDate(new Date(2024, 2, 8, 0, 0));
+    });
+
+    testSingleCase(chrono, "We met 3 and a half days ago at the office", new Date(2024, 2, 10, 12, 0), (result) => {
+        expect(result.index).toBe(7);
+        expect(result.text).toBe("3 and a half days ago");
+        expect(result.start).toBeDate(new Date(2024, 2, 7, 0, 0));
     });
 });
 

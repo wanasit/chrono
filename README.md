@@ -31,7 +31,7 @@ For Node.js:
 ```javascript
 const chrono = require('chrono-node');
 
-// or `import chrono from 'chrono-node'` for ECMAScript
+// or `import * as chrono from 'chrono-node'` for ECMAScript
 ```
 
 ### What's changed in the v2
@@ -125,9 +125,9 @@ chrono.parse('at 10:00 XYZ', new Date(2023, 3, 20))
 chrono.parse('at 10:00 XYZ', new Date(2023, 3, 20), { timezones: { XYZ: -180 } })
 // "knownValues": {"hour": 10, "minute": 0, "timezoneOffset": -180}
 
-// Make Chrono parse XYZ as offset GMT-0300 outside of DST, and GMT-0200 during DST. Assume DST is between 
-import { getLastDayOfMonthTransition } from "timezone";
-import { Weekday, Month } from "parsing";
+// Make Chrono parse XYZ as offset GMT-0300 outside of DST, and GMT-0200 during DST. Assume DST is between the last Sunday of February and the last Sunday of September.
+import { getLastWeekdayOfMonth } from "timezone";
+import { Weekday, Month } from "types";
 
 const parseXYZAsAmbiguousTz = {
   timezoneOffsetDuringDst: -120,
@@ -135,11 +135,11 @@ const parseXYZAsAmbiguousTz = {
   dstStart: (year: number) => getLastWeekdayOfMonth(year, Month.FEBRUARY, Weekday.SUNDAY, 2),
   dstEnd: (year: number) => getLastWeekdayOfMonth(year, Month.SEPTEMBER, Weekday.SUNDAY, 3)
 };
-// Parsing a date which falls within DST
+// Parsing a non-DST date
 chrono.parse('Jan 1st 2023 at 10:00 XYZ', new Date(2023, 3, 20), { timezones: { XYZ: parseXYZAsAmbiguousTz } })
 // "knownValues": {"month": 1, ..., "timezoneOffset": -180}
 
-// Parsing a non-DST date
+// Parsing a date which falls within DST
 chrono.parse('Jun 1st 2023 at 10:00 XYZ', new Date(2023, 3, 20), { timezones: { XYZ: parseXYZAsAmbiguousTz } })
 // "knownValues": {"month": 6, ..., "timezoneOffset": -120}
 ```
@@ -229,7 +229,7 @@ To avoid this, you can specify only the locale(s) you want to import:
 const chrono = require('chrono-node/en')
 
 // ECMAScript
-import chrono from 'chrono-node/en'
+import * as chrono from 'chrono-node/en'
 
 // TypeScript
 // Warning: `moduleResolution` must be set to `node16` or `nodeNext` in tsconfig.json`
