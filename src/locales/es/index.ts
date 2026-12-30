@@ -16,6 +16,7 @@ import ESMergeDateRangeRefiner from "./refiners/ESMergeDateRangeRefiner";
 import ESMonthNameLittleEndianParser from "./parsers/ESMonthNameLittleEndianParser";
 import ESCasualDateParser from "./parsers/ESCasualDateParser";
 import ESCasualTimeParser from "./parsers/ESCasualTimeParser";
+import ESTimeUnitAgoFormatParser from "./parsers/ESTimeUnitAgoFormatParser";
 import ESTimeUnitWithinFormatParser from "./parsers/ESTimeUnitWithinFormatParser";
 import ESMonthNameParser from "./parsers/ESMonthNameParser";
 
@@ -56,6 +57,7 @@ export function createConfiguration(strictMode = true, littleEndian = true): Con
                 new ESWeekdayParser(),
                 new ESTimeExpressionParser(),
                 new ESMonthNameLittleEndianParser(),
+                new ESTimeUnitAgoFormatParser(),
                 new ESTimeUnitWithinFormatParser(strictMode),
             ],
             refiners: [new ESMergeDateTimeRefiner(), new ESMergeDateRangeRefiner()],
