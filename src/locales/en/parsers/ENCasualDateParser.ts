@@ -62,7 +62,7 @@ function extractCasualDateComponent(context: ParsingContext, lowerText: string):
 
                 assignSimilarDate(component, targetDate);
                 component.imply("hour", 0);
-                component.addTag("casualReference/lastNight");
+                component.addTag("casualReference/night");
             }
             break;
     }
