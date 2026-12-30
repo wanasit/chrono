@@ -7,7 +7,12 @@ export default class UnlikelyFormatFilter extends Filter {
     }
 
     isValid(context, result: ParsingResult): boolean {
-        if (result.text.replace(" ", "").match(/^\d*(\.\d*)?$/)) {
+        const text = result.text.replace(" ", "");
+        // A bare number, or one that only got a numeric offset (e.g. "12+3", but not "12 UTC+3")
+        if (
+            text.match(/^\d*(\.\d*)?$/) ||
+            (result.start.isCertain("timezoneOffset") && text.match(/^\d+[+-][\d:]+\)?$/))
+        ) {
             context.debug(() => {
                 console.log(`Removing unlikely result '${result.text}'`);
             });
