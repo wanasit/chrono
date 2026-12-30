@@ -97,3 +97,66 @@ test("Test - isCertain: hour and meridiem certainty", () => {
         expect(r.start.isCertain("meridiem")).toBe(true);
     });
 });
+
+test("Test - 12 giờ đêm", () => {
+    testSingleCase(chrono.vi, "12 giờ đêm", REF, (r) => {
+        expect(r.text).toBe("12 giờ đêm");
+        expect(r.start.get("hour")).toBe(0);
+        expect(r.start.get("minute")).toBe(0);
+        expect(r.start.get("meridiem")).toBe(chrono.Meridiem.AM);
+    });
+});
+
+test("Test - 12 giờ 30 đêm", () => {
+    testSingleCase(chrono.vi, "12 giờ 30 đêm", REF, (r) => {
+        expect(r.text).toBe("12 giờ 30 đêm");
+        expect(r.start.get("hour")).toBe(0);
+        expect(r.start.get("minute")).toBe(30);
+        expect(r.start.get("meridiem")).toBe(chrono.Meridiem.AM);
+    });
+});
+
+test("Test - 12 giờ tối", () => {
+    testSingleCase(chrono.vi, "12 giờ tối", REF, (r) => {
+        expect(r.text).toBe("12 giờ tối");
+        expect(r.start.get("hour")).toBe(0);
+        expect(r.start.get("minute")).toBe(0);
+        expect(r.start.get("meridiem")).toBe(chrono.Meridiem.AM);
+    });
+});
+
+test("Test - 1 giờ đêm", () => {
+    testSingleCase(chrono.vi, "1 giờ đêm", REF, (r) => {
+        expect(r.text).toBe("1 giờ đêm");
+        expect(r.start.get("hour")).toBe(1);
+        expect(r.start.get("minute")).toBe(0);
+        expect(r.start.get("meridiem")).toBe(chrono.Meridiem.AM);
+    });
+});
+
+test("Test - 2 giờ 15 đêm", () => {
+    testSingleCase(chrono.vi, "2 giờ 15 đêm", REF, (r) => {
+        expect(r.text).toBe("2 giờ 15 đêm");
+        expect(r.start.get("hour")).toBe(2);
+        expect(r.start.get("minute")).toBe(15);
+        expect(r.start.get("meridiem")).toBe(chrono.Meridiem.AM);
+    });
+});
+
+test("Test - 9 giờ đêm", () => {
+    testSingleCase(chrono.vi, "9 giờ đêm", REF, (r) => {
+        expect(r.text).toBe("9 giờ đêm");
+        expect(r.start.get("hour")).toBe(21);
+        expect(r.start.get("minute")).toBe(0);
+        expect(r.start.get("meridiem")).toBe(chrono.Meridiem.PM);
+    });
+});
+
+test("Test - 11 giờ đêm", () => {
+    testSingleCase(chrono.vi, "11 giờ đêm", REF, (r) => {
+        expect(r.text).toBe("11 giờ đêm");
+        expect(r.start.get("hour")).toBe(23);
+        expect(r.start.get("minute")).toBe(0);
+        expect(r.start.get("meridiem")).toBe(chrono.Meridiem.PM);
+    });
+});

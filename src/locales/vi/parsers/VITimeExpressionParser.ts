@@ -54,6 +54,13 @@ export default class VITimeExpressionParser extends AbstractParserWithWordBounda
                 // 10-12: keep as-is (AM for 10-11, PM for 12)
                 result.start.assign("meridiem", hour >= 12 ? Meridiem.PM : Meridiem.AM);
             }
+        } else if ((meridiem === "đêm" || meridiem === "tối") && hour === 12) {
+            // "12 giờ đêm" = midnight
+            result.start.assign("meridiem", Meridiem.AM);
+            result.start.assign("hour", 0);
+        } else if (meridiem === "đêm" && hour <= 4) {
+            // "1 giờ đêm" = 01:00, the small hours, while "10 giờ đêm" = 22:00
+            result.start.assign("meridiem", Meridiem.AM);
         } else if (meridiem === "chiều" || meridiem === "tối" || meridiem === "đêm") {
             result.start.assign("meridiem", Meridiem.PM);
             if (hour < 12) result.start.assign("hour", hour + 12);
