@@ -196,7 +196,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
                 if (hour == 12) hour = 0;
             } else if (zhAMPM1 == "晚") {
                 meridiem = 1;
-                if (hour != 12) hour += 12;
+                if (hour < 12) hour += 12;
             }
         } else if (match[ZH_AM_PM_HOUR_GROUP_2]) {
             const zhAMPMString2 = match[ZH_AM_PM_HOUR_GROUP_2];
@@ -206,7 +206,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
                 if (hour == 12) hour = 0;
             } else if (zhAMPM2 == "下" || zhAMPM2 == "晚") {
                 meridiem = 1;
-                if (hour != 12) hour += 12;
+                if (hour < 12) hour += 12;
             }
         } else if (match[ZH_AM_PM_HOUR_GROUP_3]) {
             const zhAMPMString3 = match[ZH_AM_PM_HOUR_GROUP_3];
@@ -216,7 +216,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
                 if (hour == 12) hour = 0;
             } else if (zhAMPM3 == "下" || zhAMPM3 == "晚") {
                 meridiem = 1;
-                if (hour != 12) hour += 12;
+                if (hour < 12) hour += 12;
             }
         }
 
@@ -385,7 +385,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
                 if (hour == 12) hour = 0;
             } else if (zhAMPM1 == "晚") {
                 meridiem = 1;
-                if (hour != 12) hour += 12;
+                if (hour < 12) hour += 12;
             }
         } else if (secondMatch[ZH_AM_PM_HOUR_GROUP_2]) {
             const zhAMPMString2 = secondMatch[ZH_AM_PM_HOUR_GROUP_2];
@@ -395,7 +395,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
                 if (hour == 12) hour = 0;
             } else if (zhAMPM2 == "下" || zhAMPM2 == "晚") {
                 meridiem = 1;
-                if (hour != 12) hour += 12;
+                if (hour < 12) hour += 12;
             }
         } else if (secondMatch[ZH_AM_PM_HOUR_GROUP_3]) {
             const zhAMPMString3 = secondMatch[ZH_AM_PM_HOUR_GROUP_3];
@@ -405,7 +405,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
                 if (hour == 12) hour = 0;
             } else if (zhAMPM3 == "下" || zhAMPM3 == "晚") {
                 meridiem = 1;
-                if (hour != 12) hour += 12;
+                if (hour < 12) hour += 12;
             }
         }
 

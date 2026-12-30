@@ -1,6 +1,30 @@
 import * as chrono from "../../../src";
 import { testSingleCase } from "../../test_util";
 
+test("Keep the 24-hour clock after 今晚", () => {
+    testSingleCase(chrono.zh.hant, "講座今晚20:30開始", new Date(2012, 7, 10, 9), (result) => {
+        expect(result.index).toBe(2);
+        expect(result.text).toBe("今晚20:30");
+        expect(result.start.date()).toEqual(new Date(2012, 7, 10, 20, 30));
+    });
+});
+
+test("Keep 24-hour times at both ends of a range", () => {
+    testSingleCase(chrono.zh.hant, "會議下午14點至晚上18點", new Date(2012, 7, 10, 9), (result) => {
+        expect(result.index).toBe(2);
+        expect(result.text).toBe("下午14點至晚上18點");
+        expect(result.start.date()).toEqual(new Date(2012, 7, 10, 14));
+        expect(result.end.date()).toEqual(new Date(2012, 7, 10, 18));
+    });
+});
+
+test("Keep the day with a 24-hour time after 明天下午", () => {
+    testSingleCase(chrono.zh.hant, "明天下午15:00", new Date(2012, 7, 10, 9), (result) => {
+        expect(result.text).toBe("明天下午15:00");
+        expect(result.start.date()).toEqual(new Date(2012, 7, 11, 15));
+    });
+});
+
 test("Test - Single Expression", function () {
     testSingleCase(chrono.zh.hant, "雞上午6點13分全部都係雞", new Date(2012, 7, 10), (result) => {
         expect(result.index).toBe(1);
