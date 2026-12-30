@@ -6,6 +6,8 @@ export const WEEKDAY_DICTIONARY: { [word: string]: number } = {
     "seg": 1,
     "terça": 2,
     "terça-feira": 2,
+    "terças": 2,
+    "terças-feiras": 2,
     "ter": 2,
     "quarta": 3,
     "quarta-feira": 3,
