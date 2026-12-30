@@ -308,11 +308,10 @@ export function toTimezoneOffset(
         return null;
     }
 
-    // Return DST offset if the refDate is during daylight savings
-    if (date > matchedTimezone.dstStart(date.getFullYear()) && !(date > matchedTimezone.dstEnd(date.getFullYear()))) {
-        return matchedTimezone.timezoneOffsetDuringDst;
-    }
-
-    // refDate is not during DST => return non-DST offset
-    return matchedTimezone.timezoneOffsetNonDst;
+    const year = date.getFullYear();
+    const start = matchedTimezone.dstStart(year);
+    const end = matchedTimezone.dstEnd(year);
+    // When DST spans the new year, it applies on either side of the standard-time interval.
+    const duringDst = start > end ? date > start || date <= end : date > start && date <= end;
+    return duringDst ? matchedTimezone.timezoneOffsetDuringDst : matchedTimezone.timezoneOffsetNonDst;
 }

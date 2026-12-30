@@ -329,6 +329,31 @@ test("Test - Timezone parsing overrides", function () {
     );
 });
 
+test("Test - Timezone override with daylight saving time across the new year", function () {
+    const refDate = new Date(2023, 5, 1);
+    const timezones = {
+        XYZ: {
+            timezoneOffsetDuringDst: 660,
+            timezoneOffsetNonDst: 600,
+            dstStart: (year: number) => getLastWeekdayOfMonth(year, Month.OCTOBER, Weekday.SUNDAY, 2),
+            dstEnd: (year: number) => getLastWeekdayOfMonth(year, Month.MARCH, Weekday.SUNDAY, 3),
+        },
+    };
+
+    testSingleCase(chrono, "Dec 15 2023 at 10:00 XYZ", refDate, { timezones }, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("timezoneOffset")).toBe(660);
+    });
+    testSingleCase(chrono, "Jan 15 2024 at 10:00 XYZ", refDate, { timezones }, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("timezoneOffset")).toBe(660);
+    });
+    testSingleCase(chrono, "Jun 15 2024 at 10:00 XYZ", refDate, { timezones }, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("timezoneOffset")).toBe(600);
+    });
+});
+
 test("Test - Parsing date with timezone abbreviation", function () {
     testSingleCase(chrono, "Wednesday, September 16, 2020, EST", (result, text) => {
         expect(result.text).toBe(text);
