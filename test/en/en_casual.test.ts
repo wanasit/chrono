@@ -360,6 +360,17 @@ test("Test - Random text", () => {
         expect(result.start.get("weekday")).toBe(4);
     });
 
+    testSingleCase(chrono, "tues", (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("weekday")).toBe(2);
+    });
+
+    testSingleCase(chrono, "Tues. at 3pm", new Date(2026, 11 - 1, 4, 12), (result) => {
+        expect(result.text).toBe("Tues. at 3pm");
+        expect(result.start.get("weekday")).toBe(2);
+        expect(result.start.get("hour")).toBe(15);
+    });
+
     testSingleCase(chrono, "this evening", new Date(2016, 10 - 1, 1), (result, text) => {
         expect(result.text).toBe(text);
         expect(result.start.get("year")).toBe(2016);
@@ -453,4 +464,96 @@ test("Test - Random negative text", () => {
     testUnexpectedResult(chrono.casual, "do I have the money");
 
     testUnexpectedResult(chrono.en.GB, "do I have the money");
+});
+
+test("Test - 'day before yesterday' without 'the'", () => {
+    testSingleCase(chrono.casual, "We met day before yesterday", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(7);
+        expect(result.text).toBe("day before yesterday");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
+
+test("Test - 'day after tomorrow' without 'the'", () => {
+    testSingleCase(chrono.casual, "Due day after tomorrow", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(4);
+        expect(result.text).toBe("day after tomorrow");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 12));
+    });
+});
+
+test("Test - 'day before yesterday' merges with following time", () => {
+    testSingleCase(chrono.casual, "day before yesterday at 5pm", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("day before yesterday at 5pm");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 17));
+    });
+});
+
+test("Test - 'the day after tomorrow' and counted forms keep existing behavior", () => {
+    testSingleCase(chrono.casual, "the day after tomorrow", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("the day after tomorrow");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 12));
+    });
+
+    testSingleCase(chrono.casual, "the day before yesterday", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("the day before yesterday");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+
+    testSingleCase(chrono.casual, "two days after tomorrow", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("two days after tomorrow");
+        expect(result.start).toBeDate(new Date(2012, 7, 13, 12));
+    });
+});
+
+test("Test - Word ending in 'the' before 'day before yesterday' still matches", () => {
+    testSingleCase(chrono.casual, "We couldn't breathe day before yesterday", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(20);
+        expect(result.text).toBe("day before yesterday");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
+
+test("Test - 'day before today' and 'day after today'", () => {
+    testSingleCase(chrono.casual, "It happened day before today", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("day before today");
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 12));
+    });
+
+    testSingleCase(chrono.casual, "Schedule it day after today", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("day after today");
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 12));
+    });
+});
+
+test("Test - 'N days before today' and 'N days after today'", () => {
+    testSingleCase(chrono.casual, "3 days before today", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("3 days before today");
+        expect(result.start).toBeDate(new Date(2012, 7, 7, 12));
+    });
+
+    testSingleCase(chrono.casual, "Deadline is 5 days after today", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("5 days after today");
+        expect(result.start).toBeDate(new Date(2012, 7, 15, 12));
+    });
+
+    testSingleCase(chrono.casual, "two days before today", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("two days before today");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+
+    testSingleCase(chrono.casual, "four days after today at 9am", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("four days after today at 9am");
+        expect(result.start).toBeDate(new Date(2012, 7, 14, 9));
+    });
 });

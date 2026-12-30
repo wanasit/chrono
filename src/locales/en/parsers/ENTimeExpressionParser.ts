@@ -26,7 +26,8 @@ export default class ENTimeExpressionParser extends AbstractTimeExpressionParser
             return components;
         }
 
-        if (match[0].endsWith("night")) {
+        const text = match[0].toLowerCase();
+        if (text.endsWith("night")) {
             const hour = components.get("hour");
             if (hour >= 6 && hour < 12) {
                 components.assign("hour", components.get("hour") + 12);
@@ -36,7 +37,7 @@ export default class ENTimeExpressionParser extends AbstractTimeExpressionParser
             }
         }
 
-        if (match[0].endsWith("afternoon")) {
+        if (text.endsWith("afternoon")) {
             components.assign("meridiem", Meridiem.PM);
             const hour = components.get("hour");
             if (hour >= 0 && hour <= 6) {
@@ -44,7 +45,7 @@ export default class ENTimeExpressionParser extends AbstractTimeExpressionParser
             }
         }
 
-        if (match[0].endsWith("morning")) {
+        if (text.endsWith("morning")) {
             components.assign("meridiem", Meridiem.AM);
             const hour = components.get("hour");
             if (hour < 12) {

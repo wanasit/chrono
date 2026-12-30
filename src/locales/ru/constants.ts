@@ -296,7 +296,7 @@ export function parseOrdinalNumberPattern(match: string): number {
 
 //-----------------------------
 
-const year = "(?:\\s+(?:году|года|год|г|г.))?";
+const year = "(?:\\s+(?:году|года|год|г\\.|г))?";
 export const YEAR_PATTERN = `(?:[1-9][0-9]{0,3}${year}\\s*(?:н.э.|до н.э.|н. э.|до н. э.)|[1-2][0-9]{3}${year}|[5-9][0-9]${year})`;
 export function parseYear(match: string): number {
     if (/(год|года|г|г.)/i.test(match)) {

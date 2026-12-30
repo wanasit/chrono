@@ -12,7 +12,8 @@ const PATTERN = new RegExp(
         `(${matchAnyPattern(WEEKDAY_DICTIONARY)})` +
         "(?:\\s*(?:\\,|\\)|\\）))?" +
         "(?:\\s*(diese|letzte|n(?:ä|ae)chste)\\s*woche)?" +
-        "(?=\\W|$)",
+        // \W also matches German letters such as "ü", so "fr" in "früh" would be read as Friday
+        "(?![\\wäöüß])",
     "i"
 );
 

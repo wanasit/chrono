@@ -1,5 +1,5 @@
 import * as chrono from "../../src/";
-import { testSingleCase } from "../test_util";
+import { testSingleCase, testUnexpectedResult } from "../test_util";
 
 test("Test - Simple Weekday Expression", () => {
     testSingleCase(chrono.de, "Montag", new Date(2012, 7, 9), (result) => {
@@ -192,5 +192,25 @@ test("Test - Abbreviated weekday with a trailing dot", function () {
         expect(result.start.get("weekday")).toBe(0);
 
         expect(result.start).toBeDate(new Date(2014, 12 - 1, 7, 12));
+    });
+});
+
+test("Test - Weekday abbreviation followed by an umlaut is not a weekday", () => {
+    testUnexpectedResult(chrono.de, "Soße", new Date(2012, 7, 9));
+});
+
+test("Test - Weekday abbreviation at the start of 'früh' is not a weekday", () => {
+    testSingleCase(chrono.de, "morgen früh", new Date(2012, 7, 9), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("morgen");
+        expect(result.start).toBeDate(new Date(2012, 7, 10));
+    });
+});
+
+test("Test - Weekday after a word that starts with a weekday abbreviation", () => {
+    testSingleCase(chrono.de, "Diät ab Montag", new Date(2012, 7, 9), (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("Montag");
+        expect(result.start.get("weekday")).toBe(1);
     });
 });

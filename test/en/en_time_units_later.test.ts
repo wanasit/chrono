@@ -153,6 +153,18 @@ test("Test - From now Expression", () => {
         expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
     });
 
+    testSingleCase(chrono, "a half hour from now", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("a half hour from now");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
+    });
+
+    testSingleCase(chrono, "a half hour later", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("a half hour later");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
+    });
+
     testSingleCase(chrono, "12 hours from now I did something", new Date(2012, 7, 10, 12, 14), (result) => {
         expect(result.index).toBe(0);
         expect(result.text).toBe("12 hours from now");
@@ -249,6 +261,20 @@ test("Test - From now Expression", () => {
         expect(result.start.get("minute")).toBe(10);
 
         expect(result.start).toBeDate(new Date(2012, 7, 10, 14, 10));
+    });
+});
+
+test("Test - Number and a half", function () {
+    testSingleCase(chrono, "two and a half days from now", new Date(2024, 2, 10, 12, 0), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("two and a half days from now");
+        expect(result.start).toBeDate(new Date(2024, 2, 13, 0, 0));
+    });
+
+    testSingleCase(chrono, "2 and a half hours later", new Date(2024, 2, 10, 12, 0), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("2 and a half hours later");
+        expect(result.start).toBeDate(new Date(2024, 2, 10, 14, 30));
     });
 });
 
