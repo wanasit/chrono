@@ -418,3 +418,17 @@ test("Test - Random negative text", () => {
 
     testUnexpectedResult(chrono.nl, "knowledge");
 });
+
+test("Test - Two days before and after today", () => {
+    testSingleCase(chrono.nl, "De deadline is overmorgen", new Date(2012, 7, 10, 17, 10), (result) => {
+        expect(result.index).toBe(15);
+        expect(result.text).toBe("overmorgen");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 17, 10));
+    });
+
+    testSingleCase(chrono.nl, "De deadline was eergisteren", new Date(2012, 7, 10, 17, 10), (result) => {
+        expect(result.index).toBe(16);
+        expect(result.text).toBe("eergisteren");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 17, 10));
+    });
+});
