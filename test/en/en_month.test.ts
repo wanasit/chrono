@@ -539,3 +539,11 @@ test("Test - Year Month expression", () => {
         expect(result.start.get("month")).toBe(8);
     });
 });
+
+test("Test - Year Month expression does not take the year of the date before it", () => {
+    const parseTexts = (text: string) => chrono.parse(text).map((result) => result.text);
+
+    expect(parseTexts("Released in May 2019, September sales were flat")).toEqual(["May 2019", "September"]);
+    expect(parseTexts("May 5, 1970, September was cold")).toEqual(["May 5, 1970", "September"]);
+    expect(parseTexts("5/12/2019, September was cold")).toEqual(["5/12/2019", "September"]);
+});

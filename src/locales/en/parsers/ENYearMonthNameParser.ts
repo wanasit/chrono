@@ -14,6 +14,12 @@ const PATTERN = new RegExp(
     "i"
 );
 
+// The year already belongs to the date before it, e.g. "Dec 1970, Jun", "May 5, 1970, Jun" or "5/12/1970, Jun"
+const DATE_BEFORE_YEAR_PATTERN = new RegExp(
+    `(?:\\b(?:${matchAnyPattern(MONTH_DICTIONARY)})(?:\\s*[0-9]{1,2}(?:st|nd|rd|th)?)?[\\s,./-]*|[0-9][./-])$`,
+    "i"
+);
+
 const YEAR_GROUP = 1;
 const MONTH_NAME_GROUP = 2;
 
@@ -23,6 +29,10 @@ export default class ENYearMonthNameParser extends AbstractParserWithWordBoundar
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
+        if (DATE_BEFORE_YEAR_PATTERN.test(context.text.substring(0, match.index))) {
+            return null;
+        }
+
         const year = parseYear(match[YEAR_GROUP]);
         const monthName = match[MONTH_NAME_GROUP].toLowerCase();
         const month = MONTH_DICTIONARY[monthName];
