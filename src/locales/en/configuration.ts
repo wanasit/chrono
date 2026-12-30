@@ -18,6 +18,7 @@ import ENMergeDateTimeRefiner from "./refiners/ENMergeDateTimeRefiner";
 import { includeCommonConfiguration } from "../../configurations";
 import ENCasualDateParser from "./parsers/ENCasualDateParser";
 import ENCasualTimeParser from "./parsers/ENCasualTimeParser";
+import ENRelativeTimeParser from "./parsers/ENRelativeTimeParser";
 import ENWeekdayParser from "./parsers/ENWeekdayParser";
 import ENRelativeDateFormatParser from "./parsers/ENRelativeDateFormatParser";
 
@@ -40,6 +41,7 @@ export default class ENDefaultConfiguration {
         const option = this.createConfiguration(false, littleEndian);
         option.parsers.push(new ENCasualDateParser());
         option.parsers.push(new ENCasualTimeParser());
+        option.parsers.push(new ENRelativeTimeParser());
         option.parsers.push(new ENEndOfCurrentMonthParser());
         option.parsers.push(new ENMonthNameParser());
         option.parsers.push(new ENRelativeDateFormatParser());
