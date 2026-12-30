@@ -21,7 +21,7 @@ export default class ENTimeUnitLaterFormatParser extends AbstractParserWithWordB
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
-        const timeUnits = parseDuration(match[GROUP_NUM_TIMEUNITS]);
+        const timeUnits = parseDuration(match[GROUP_NUM_TIMEUNITS], context.text.slice(0, match.index));
         if (!timeUnits) {
             return null;
         }

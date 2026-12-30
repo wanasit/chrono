@@ -17,7 +17,7 @@ export default class ENTimeUnitAgoFormatParser extends AbstractParserWithWordBou
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
-        const duration = parseDuration(match[1]);
+        const duration = parseDuration(match[1], context.text.slice(0, match.index));
         if (!duration) {
             return null;
         }

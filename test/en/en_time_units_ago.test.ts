@@ -266,6 +266,18 @@ test("Test - Single Expression (Casual)", function () {
     });
 });
 
+test("Test - Hyphenated number before a time unit", () => {
+    testSingleCase(chrono, "It started forty-five minutes ago.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(11);
+        expect(result.text).toBe("forty-five minutes ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 15));
+    });
+});
+
+test("Test - Do not interpret the end of a malformed number as a duration", () => {
+    testUnexpectedResult(chrono, "twenty twenty years ago", new Date(2012, 7, 10));
+});
+
 test("Test - Nested time ago", function () {
     testSingleCase(chrono, "15 hours 29 min ago", new Date(2012, 7, 10, 22, 30), (result) => {
         expect(result.text).toBe("15 hours 29 min ago");
@@ -386,4 +398,51 @@ test("Test - Negative cases", function () {
 
     testUnexpectedResult(chrono, "am ago");
     testUnexpectedResult(chrono, "them ago");
+});
+
+test("Test - A previous pronoun does not swallow a duration", () => {
+    testSingleCase(chrono, "I saw one two days ago.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(10);
+        expect(result.text).toBe("two days ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
+
+test("Test - An age before a duration is separate from the day count", () => {
+    testSingleCase(chrono, "I turned eighteen two days ago.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(18);
+        expect(result.text).toBe("two days ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
+
+test("Test - Do not take a single digit from a larger number", () => {
+    testUnexpectedResult(chrono, "two thousand twenty five years ago", new Date(2012, 7, 10));
+});
+
+test("Test - A compound number before twelve days", () => {
+    testSingleCase(chrono, "I turned twenty-one twelve days ago.", new Date(2012, 7, 20, 12), (result) => {
+        expect(result.index).toBe(20);
+        expect(result.text).toBe("twelve days ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
+
+test("Test - Number words joined by a non-breaking hyphen", () => {
+    testSingleCase(chrono, "forty\u2011five minutes ago", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("forty\u2011five minutes ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 15));
+    });
+});
+
+test("Test - A compound number and a half", () => {
+    testSingleCase(chrono, "It rang forty-five and a half minutes ago.", new Date(2026, 0, 1, 12), (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("forty-five and a half minutes ago");
+        expect(result.start).toBeDate(new Date(2026, 0, 1, 11, 14, 30));
+    });
+});
+
+test("Test - Do not take half a minute from a larger number", () => {
+    testUnexpectedResult(chrono, "Two thousand thirty and a half minutes ago", new Date(2026, 0, 1, 12));
 });
