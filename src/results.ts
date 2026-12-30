@@ -5,6 +5,7 @@ import { toTimezoneOffset } from "./timezone";
 import { addDuration, Duration, EmptyDuration } from "./calculation/duration";
 
 function isDate(input: unknown): input is Date {
+    if (typeof input !== "object" || input === null) return false;
     try {
         // The intrinsic accepts Dates from any realm, including invalid Dates.
         Date.prototype.getTime.call(input);

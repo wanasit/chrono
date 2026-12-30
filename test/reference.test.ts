@@ -19,10 +19,17 @@ test("Test - Parsing with a Date from another realm", () => {
     expect(results[0].date()).toEqual(expected);
 });
 
-test.each([
-    ["local", new Date(NaN)],
-    ["foreign", runInNewContext("new Date(NaN)") as Date],
-])("Test - Preserve an invalid %s Date reference", (_realm, date: Date) => {
+test("Test - Preserve an invalid local Date reference", () => {
+    const date = new Date(NaN);
+    const reference = chrono.ReferenceWithTimezone.fromInput(date);
+    expect(reference.instant).toBe(date);
+    expect(reference.timezoneOffset).toBeNull();
+    expect(Number.isNaN(reference.instant.getTime())).toBe(true);
+    expect(chrono.parseDate("1 day ago", date)).toBeNull();
+});
+
+test("Test - Preserve an invalid foreign Date reference", () => {
+    const date: Date = runInNewContext("new Date(NaN)");
     const reference = chrono.ReferenceWithTimezone.fromInput(date);
     expect(reference.instant).toBe(date);
     expect(reference.timezoneOffset).toBeNull();
@@ -69,27 +76,64 @@ test("Test - A Date tag or wrapped value does not override a ParsingReference", 
     expect(chrono.parseDate("today at 9am", input)).toEqual(new Date("2025-06-07T00:00:00.000Z"));
 });
 
-test("Test - Omitted references and Date-like objects still default to now", () => {
+describe("Test - References that default to now", () => {
     const now = new Date("2025-06-07T12:34:56.789Z");
-    const wrappedDate: Date = runInNewContext("new Date('2000-01-01T00:00:00Z')");
-    const dateLike = {
-        [Symbol.toStringTag]: "Date",
-        valueOf: () => wrappedDate.getTime(),
-        getTime: () => wrappedDate.getTime(),
-    };
 
-    jest.useFakeTimers().setSystemTime(now);
-    try {
-        for (const input of [undefined, null, {}, dateLike, new Proxy(wrappedDate, {})]) {
-            const reference = chrono.ReferenceWithTimezone.fromInput(input);
-            expect(reference.instant.getTime()).toBe(now.getTime());
-            expect(reference.timezoneOffset).toBeNull();
-            expect(chrono.parseDate("1 day ago", input)).toEqual(new Date("2025-06-06T12:34:56.789Z"));
-        }
+    beforeEach(() => {
+        jest.useFakeTimers().setSystemTime(now);
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    test("An omitted reference defaults to now", () => {
+        const reference = chrono.ReferenceWithTimezone.fromInput(undefined);
+        expect(reference.instant.getTime()).toBe(now.getTime());
+        expect(reference.timezoneOffset).toBeNull();
+        expect(chrono.parseDate("1 day ago", undefined)).toEqual(new Date("2025-06-06T12:34:56.789Z"));
+    });
+
+    test("A null reference defaults to now", () => {
+        const reference = chrono.ReferenceWithTimezone.fromInput(null);
+        expect(reference.instant.getTime()).toBe(now.getTime());
+        expect(reference.timezoneOffset).toBeNull();
+        expect(chrono.parseDate("1 day ago", null)).toEqual(new Date("2025-06-06T12:34:56.789Z"));
+    });
+
+    test("An empty ParsingReference defaults to now", () => {
+        const input = {};
+        const reference = chrono.ReferenceWithTimezone.fromInput(input);
+        expect(reference.instant.getTime()).toBe(now.getTime());
+        expect(reference.timezoneOffset).toBeNull();
+        expect(chrono.parseDate("1 day ago", input)).toEqual(new Date("2025-06-06T12:34:56.789Z"));
+    });
+
+    test("A Date-like object defaults to now", () => {
+        const wrappedDate: Date = runInNewContext("new Date('2000-01-01T00:00:00Z')");
+        const input = {
+            [Symbol.toStringTag]: "Date",
+            valueOf: () => wrappedDate.getTime(),
+            getTime: () => wrappedDate.getTime(),
+        } as unknown as chrono.ParsingReference;
+        const reference = chrono.ReferenceWithTimezone.fromInput(input);
+        expect(reference.instant.getTime()).toBe(now.getTime());
+        expect(reference.timezoneOffset).toBeNull();
+        expect(chrono.parseDate("1 day ago", input)).toEqual(new Date("2025-06-06T12:34:56.789Z"));
+    });
+
+    test("A proxy-wrapped Date defaults to now", () => {
+        const wrappedDate: Date = runInNewContext("new Date('2000-01-01T00:00:00Z')");
+        const input = new Proxy(wrappedDate, {});
+        const reference = chrono.ReferenceWithTimezone.fromInput(input);
+        expect(reference.instant.getTime()).toBe(now.getTime());
+        expect(reference.timezoneOffset).toBeNull();
+        expect(chrono.parseDate("1 day ago", input)).toEqual(new Date("2025-06-06T12:34:56.789Z"));
+    });
+
+    test("A timezone-only reference defaults to now and retains the timezone", () => {
         const reference = chrono.ReferenceWithTimezone.fromInput({ timezone: "JST" });
         expect(reference.instant.getTime()).toBe(now.getTime());
         expect(reference.timezoneOffset).toBe(540);
-    } finally {
-        jest.useRealTimers();
-    }
+    });
 });
