@@ -153,6 +153,18 @@ test("Test - From now Expression", () => {
         expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
     });
 
+    testSingleCase(chrono, "a half hour from now", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("a half hour from now");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
+    });
+
+    testSingleCase(chrono, "a half hour later", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("a half hour later");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
+    });
+
     testSingleCase(chrono, "12 hours from now I did something", new Date(2012, 7, 10, 12, 14), (result) => {
         expect(result.index).toBe(0);
         expect(result.text).toBe("12 hours from now");
@@ -372,6 +384,14 @@ test("Test - Plus after reference", () => {
 
 test("Test - Do not read the tail of a larger number as a duration", () => {
     testUnexpectedResult(chrono.strict, "two thousand thirty minutes later", new Date(2012, 7, 10));
+});
+
+test("Test - Half an hour after an unrelated number", () => {
+    testSingleCase(chrono, "I turned thirty and half an hour later we left.", new Date(2026, 0, 1, 12), (result) => {
+        expect(result.index).toBe(20);
+        expect(result.text).toBe("half an hour later");
+        expect(result.start).toBeDate(new Date(2026, 0, 1, 12, 30));
+    });
 });
 
 test("Test - Negative cases", () => {

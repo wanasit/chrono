@@ -13,6 +13,8 @@ export const WEEKDAY_DICTIONARY: { [word: string]: Weekday } = {
     tuesday: 2,
     tue: 2,
     "tue.": 2,
+    tues: 2,
+    "tues.": 2,
     wednesday: 3,
     wed: 3,
     "wed.": 3,
@@ -225,7 +227,7 @@ const COMPOUND_INTEGER_PATTERN = `${matchAnyPattern(TENS_WORD_DICTIONARY)}${NUMB
 const BELOW_HUNDRED_PATTERN = `(?:${COMPOUND_INTEGER_PATTERN}|${matchAnyPattern(INTEGER_WORD_DICTIONARY)})`;
 const HUNDREDS_PATTERN = `(?:a|${matchAnyPattern(DIGIT_WORD_DICTIONARY)})${NUMBER_SEPARATOR}hundred(?:${NUMBER_SEPARATOR}(?:and${NUMBER_SEPARATOR})?${BELOW_HUNDRED_PATTERN})?`;
 const INTEGER_WORD_PATTERN = `(?:${HUNDREDS_PATTERN}|${BELOW_HUNDRED_PATTERN})\\b`;
-export const NUMBER_PATTERN = `(?:(?:${INTEGER_WORD_PATTERN}|[0-9]+)(?:\\s{1,2}and\\s{1,2}an?\\s{1,2}half)?|[0-9]+\\.[0-9]+|half(?:\\s{0,2}an?)?|an?\\b(?:\\s{0,2}few)?|few|several|the|a?\\s{0,2}couple\\s{0,2}(?:of)?)`;
+export const NUMBER_PATTERN = `(?:(?:${INTEGER_WORD_PATTERN}|[0-9]+)(?:\\s{1,2}and\\s{1,2}an?\\s{1,2}half)?|[0-9]+\\.[0-9]+|half(?:\\s{0,2}an?)?|an?\\s{1,2}half|an?\\b(?:\\s{0,2}few)?|few|several|the|a?\\s{0,2}couple\\s{0,2}(?:of)?)`;
 
 export function parseNumberPattern(match: string): number {
     const num = match.toLowerCase().replace(NUMBER_SEPARATOR_REGEX, " ");
@@ -333,8 +335,9 @@ const FRACTION_PREFIX = new RegExp(
 );
 
 export function parseDuration(timeunitText: string, textBefore = ""): null | Duration {
-    // A rejected "two thousand thirty and a half" can be retried at "half".
-    if (/^half\b/i.test(timeunitText) && FRACTION_PREFIX.test(textBefore)) {
+    // A rejected "two thousand thirty and a half" can be retried at "a half" or "half".
+    const half = /^(an?\s{1,2})?half\b/i.exec(timeunitText);
+    if (half && FRACTION_PREFIX.test(textBefore + (half[1] ?? ""))) {
         return null;
     }
     const number = textBefore && NUMBER_WORD_START.exec(timeunitText);

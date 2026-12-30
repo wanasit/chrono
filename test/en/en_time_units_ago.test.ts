@@ -97,6 +97,12 @@ test("Test - Single Expression", function () {
         expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 44));
     });
 
+    testSingleCase(chrono, "a half hour ago", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("a half hour ago");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 11, 44));
+    });
+
     testSingleCase(chrono, "12 hours ago I did something", new Date(2012, 7, 10, 12, 14), (result) => {
         expect(result.index).toBe(0);
         expect(result.text).toBe("12 hours ago");
