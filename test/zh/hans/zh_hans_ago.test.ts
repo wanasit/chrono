@@ -113,3 +113,11 @@ test("Test - Simplified Chinese Ago Expression with 周 as week", function () {
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("半天前 preserves the time across midnight", function () {
+    testSingleCase(chrono.zh.hans, "半天前", new Date(2012, 7, 10, 7, 14), (result) => {
+        expect(result.text).toBe("半天前");
+        expect(result.start.date()).toEqual(new Date(2012, 7, 9, 19, 14));
+        expect(result.start.isCertain("hour")).toBe(true);
+    });
+});
