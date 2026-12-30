@@ -6,18 +6,25 @@ import { Timeunit } from "../../types";
 export const WEEKDAY_DICTIONARY: { [word: string]: number } = {
     "sonntag": 0,
     "so": 0,
+    "so.": 0,
     "montag": 1,
     "mo": 1,
+    "mo.": 1,
     "dienstag": 2,
     "di": 2,
+    "di.": 2,
     "mittwoch": 3,
     "mi": 3,
+    "mi.": 3,
     "donnerstag": 4,
     "do": 4,
+    "do.": 4,
     "freitag": 5,
     "fr": 5,
+    "fr.": 5,
     "samstag": 6,
     "sa": 6,
+    "sa.": 6,
 };
 
 export const MONTH_DICTIONARY: { [word: string]: number } = {
