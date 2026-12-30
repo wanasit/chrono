@@ -152,17 +152,43 @@ test("Test - Time Expression's Meridiem imply", function () {
 
         expect(result.end.get("year")).toBe(2012);
         expect(result.end.get("month")).toBe(8);
-        expect(result.end.get("day")).toBe(11);
-        expect(result.end.get("hour")).toBe(3);
+        expect(result.end.get("day")).toBe(10);
+        expect(result.end.get("hour")).toBe(15);
         expect(result.end.get("minute")).toBe(0);
         expect(result.end.get("second")).toBe(0);
         expect(result.end.get("millisecond")).toBe(0);
+        expect(result.end.get("meridiem")).toBe(1);
+        expect(result.end.isCertain("meridiem")).toBe(true);
+    });
+
+    testSingleCase(chrono.zh.hant, "下午3點到5點", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("下午3點到5點");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 15));
+        expect(result.end).toBeDate(new Date(2012, 7, 10, 17));
+    });
+
+    testSingleCase(chrono.zh.hant, "晚上7點至9點半", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("晚上7點至9點半");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 19));
+        expect(result.end).toBeDate(new Date(2012, 7, 10, 21, 30));
+    });
+
+    testSingleCase(chrono.zh.hant, "晚上10點到1點", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("晚上10點到1點");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 22));
+        expect(result.end).toBeDate(new Date(2012, 7, 11, 1));
         expect(result.end.isCertain("meridiem")).toBe(false);
     });
 
-    testSingleCase(chrono.zh.hant, "1點pm到3點", new Date(2012, 8 - 1, 31), (result) => {
-        expect(result.text).toBe("1點pm到3點");
-        expect(result.start).toBeDate(new Date(2012, 8 - 1, 31, 13));
+    testSingleCase(chrono.zh.hant, "下午2點至0點", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("下午2點至0點");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 14));
+        expect(result.end).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    testSingleCase(chrono.zh.hant, "11點pm到3點", new Date(2012, 8 - 1, 31), (result) => {
+        expect(result.text).toBe("11點pm到3點");
+        expect(result.start).toBeDate(new Date(2012, 8 - 1, 31, 23));
         expect(result.end).toBeDate(new Date(2012, 9 - 1, 1, 3));
     });
 });
