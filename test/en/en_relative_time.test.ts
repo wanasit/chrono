@@ -143,3 +143,67 @@ test("A compound minute count merges with a date and an evening qualifier", () =
 test("Do not turn a spelled-out range into a clock time", () => {
     testUnexpectedResult(chrono, "twenty-five to thirty", new Date(2024, 0, 2));
 });
+
+test("Read fifteen minutes past the hour", () => {
+    testSingleCase(chrono, "fifteen past seven", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("fifteen past seven");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 7, 15));
+    });
+});
+
+test("Read seventeen minutes past the hour", () => {
+    testSingleCase(chrono, "seventeen past three", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("seventeen past three");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 3, 17));
+    });
+});
+
+test("Quarter past noon includes the minutes", () => {
+    testSingleCase(chrono, "Meet quarter past noon.", new Date(2024, 0, 2), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("quarter past noon");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 12, 15));
+        expect(result.start.get("meridiem")).toBe(chrono.Meridiem.PM);
+    });
+});
+
+test("Half past midnight follows the same day rollover as midnight", () => {
+    testSingleCase(chrono, "half past midnight", new Date(2024, 0, 2, 19), (result) => {
+        expect(result.text).toBe("half past midnight");
+        expect(result.start).toBeDate(new Date(2024, 0, 3, 0, 30));
+    });
+});
+
+test("Quarter to midnight is still on the preceding evening", () => {
+    testSingleCase(chrono, "quarter to midnight", new Date(2024, 0, 2, 19), (result) => {
+        expect(result.text).toBe("quarter to midnight");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 23, 45));
+    });
+});
+
+test("Leave an explicit clock time intact after a number and past", () => {
+    testSingleCase(chrono, "21 past 8:30", new Date(2024, 0, 2), (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("8:30");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 8, 30));
+    });
+});
+
+test("Minute words above twelve cannot become hour words", () => {
+    testUnexpectedResult(chrono, "half past nineteen", new Date(2024, 0, 2));
+});
+
+test("Quarter to midday is before noon", () => {
+    testSingleCase(chrono, "quarter to midday", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("quarter to midday");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 11, 45));
+    });
+});
+
+test("A full-width clock separator also keeps the explicit time intact", () => {
+    testSingleCase(chrono, "21 past 8：20", new Date(2024, 0, 2), (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("8：20");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 8, 20));
+    });
+});

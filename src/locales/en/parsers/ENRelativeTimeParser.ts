@@ -1,10 +1,22 @@
 import { ParsingContext } from "../../../chrono";
 import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/AbstractParserWithWordBoundary";
+import { midnight } from "../../../common/casualReferences";
 import { Meridiem } from "../../../types";
 import { matchAnyPattern } from "../../../utils/pattern";
 import { INTEGER_WORD_DICTIONARY, parseNumberPattern } from "../constants";
 
-const NAMED_NUMBER = matchAnyPattern(INTEGER_WORD_DICTIONARY);
+const NAMED_HOUR = matchAnyPattern(INTEGER_WORD_DICTIONARY);
+const MINUTES: Record<string, number> = {
+    ...INTEGER_WORD_DICTIONARY,
+    thirteen: 13,
+    fourteen: 14,
+    fifteen: 15,
+    sixteen: 16,
+    seventeen: 17,
+    eighteen: 18,
+    nineteen: 19,
+};
+const NAMED_MINUTE = matchAnyPattern(MINUTES);
 // Match the whole number even when out of range: "sixty-five past six" is not "five past six".
 const TENS: Record<string, number> = {
     twenty: 20,
@@ -16,11 +28,11 @@ const TENS: Record<string, number> = {
     eighty: 80,
     ninety: 90,
 };
-const COMPOUND_MINUTES = `${matchAnyPattern(TENS)}(?:(?:-|\\s+)${NAMED_NUMBER})?`;
+const COMPOUND_MINUTES = `${matchAnyPattern(TENS)}(?:(?:-|\\s+)${NAMED_MINUTE})?`;
 const PERIOD = /am|pm|a\.m\.|p\.m\.|in\s+the\s+(?:morning|afternoon|evening)|at\s+night/i;
 const PATTERN = new RegExp(
-    `(?:(?:a\\s+)?quarter\\s+to|((?:a\\s+)?quarter|half|[1-5]\\d|[1-9]|${NAMED_NUMBER}|${COMPOUND_MINUTES})\\s+past)` +
-        `\\s+(1[0-2]|[1-9]|${NAMED_NUMBER})(?:\\s*(${PERIOD.source}))?(?=\\W|$)`,
+    `(?:(?:a\\s+)?quarter\\s+to|((?:a\\s+)?quarter|half|[1-5]\\d|[1-9]|${NAMED_MINUTE}|${COMPOUND_MINUTES})\\s+past)` +
+        `\\s+(?:(1[0-2]|[1-9]|${NAMED_HOUR})(?![.:：]\\d)(?:\\s*(${PERIOD.source}))?|(noon|midday|midnight))(?=\\W|$)`,
     "i"
 );
 
@@ -32,8 +44,9 @@ export default class ENRelativeTimeParser extends AbstractParserWithWordBoundary
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
         // Only "quarter to" counts backwards. "3 to 5" is a range.
         const past = match[1]?.toLowerCase();
-        const meridiem = match[3]?.toLowerCase();
-        let hour = parseNumberPattern(match[2]);
+        const anchor = match[4]?.toLowerCase();
+        const meridiem = anchor ? (anchor === "midnight" ? "am" : "pm") : match[3]?.toLowerCase();
+        let hour = anchor ? 12 : parseNumberPattern(match[2]);
         if (meridiem) {
             const pm =
                 meridiem.startsWith("p") ||
@@ -53,15 +66,18 @@ export default class ENRelativeTimeParser extends AbstractParserWithWordBoundary
             minute = 30;
         } else {
             const [base, units] = past.split(/-|\s+/);
-            const ones = units ? parseNumberPattern(units) : 0;
-            minute = (TENS[base] ?? parseNumberPattern(base)) + ones;
+            const ones = units ? MINUTES[units] : 0;
+            minute = (TENS[base] ?? MINUTES[base] ?? parseInt(base, 10)) + ones;
             if (minute >= 60 || ones > 9) {
                 match.index += past.length;
                 return null;
             }
         }
 
-        const components = context.createParsingComponents({ hour, minute });
+        const components =
+            anchor === "midnight" && past ? midnight(context.reference) : context.createParsingComponents();
+        components.assign("hour", hour);
+        components.assign("minute", minute);
         const period = hour < 12 ? Meridiem.AM : Meridiem.PM;
         if (meridiem) {
             components.assign("meridiem", period);
