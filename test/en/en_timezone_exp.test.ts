@@ -1,7 +1,7 @@
 import * as chrono from "../../src";
 import { Month, Weekday } from "../../src/types";
 import { getLastWeekdayOfMonth } from "../../src/timezone";
-import { testSingleCase } from "../test_util";
+import { testSingleCase, testUnexpectedResult } from "../test_util";
 import { Meridiem } from "../../src";
 
 test("Test - Parsing date/time with UTC offset", function () {
@@ -455,5 +455,19 @@ test("Test - Parsing timezone from relative date when valid", function () {
     testSingleCase(chrono, "next week EST", (result, text) => {
         expect(result.text).toBe(text);
         expect(result.start.get("timezoneOffset")).toBe(-300);
+    });
+});
+
+test("Test - Bare number followed by a numeric offset is not a time", () => {
+    testUnexpectedResult(chrono, "17-02/");
+    testUnexpectedResult(chrono, "12+3");
+    testUnexpectedResult(chrono, "(10+7)");
+});
+
+test("Test - Bare hour with a numeric offset after a date", () => {
+    testSingleCase(chrono, "2012-08-10 12+02", new Date(2012, 7, 10), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(12);
+        expect(result.start.get("timezoneOffset")).toBe(120);
     });
 });
