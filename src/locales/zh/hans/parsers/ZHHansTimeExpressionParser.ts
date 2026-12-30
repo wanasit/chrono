@@ -16,7 +16,7 @@ const FIRST_REG_PATTERN = new RegExp(
         Object.keys(NUMBER).join("") +
         "]+)(?:\\s*)(?:点|时|:|：)" +
         "(?:\\s*)" +
-        "(\\d+|半|正|整|[" +
+        "(一刻|三刻|\\d+|半|正|整|[" +
         Object.keys(NUMBER).join("") +
         "]+)?(?:\\s*)(?:分|:|：)?" +
         "(?:\\s*)" +
@@ -41,7 +41,7 @@ const SECOND_REG_PATTERN = new RegExp(
         Object.keys(NUMBER).join("") +
         "]+)(?:\\s*)(?:点|时|:|：)" +
         "(?:\\s*)" +
-        "(\\d+|半|正|整|[" +
+        "(一刻|三刻|\\d+|半|正|整|[" +
         Object.keys(NUMBER).join("") +
         "]+)?(?:\\s*)(?:分|:|：)?" +
         "(?:\\s*)" +
@@ -61,6 +61,16 @@ const HOUR_GROUP = 6;
 const MINUTE_GROUP = 7;
 const SECOND_GROUP = 8;
 const AM_PM_HOUR_GROUP = 9;
+
+function parseMinute(text: string): number {
+    if (text === "一刻") return 15;
+    if (text === "半") return 30;
+    if (text === "三刻") return 45;
+    if (text === "正" || text === "整") return 0;
+
+    const minute = parseInt(text);
+    return isNaN(minute) ? zhStringToNumber(text) : minute;
+}
 
 export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBoundaryChecking {
     patternLeftBoundary(): string {
@@ -149,16 +159,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
 
         // ----- Minutes
         if (match[MINUTE_GROUP]) {
-            if (match[MINUTE_GROUP] == "半") {
-                minute = 30;
-            } else if (match[MINUTE_GROUP] == "正" || match[MINUTE_GROUP] == "整") {
-                minute = 0;
-            } else {
-                minute = parseInt(match[MINUTE_GROUP]);
-                if (isNaN(minute)) {
-                    minute = zhStringToNumber(match[MINUTE_GROUP]);
-                }
-            }
+            minute = parseMinute(match[MINUTE_GROUP]);
         } else if (hour > 100) {
             minute = hour % 100;
             hour = Math.floor(hour / 100);
@@ -322,16 +323,7 @@ export default class ZHHansTimeExpressionParser extends AbstractParserWithWordBo
 
         // ----- Minutes
         if (secondMatch[MINUTE_GROUP]) {
-            if (secondMatch[MINUTE_GROUP] == "半") {
-                minute = 30;
-            } else if (secondMatch[MINUTE_GROUP] == "正" || secondMatch[MINUTE_GROUP] == "整") {
-                minute = 0;
-            } else {
-                minute = parseInt(secondMatch[MINUTE_GROUP]);
-                if (isNaN(minute)) {
-                    minute = zhStringToNumber(secondMatch[MINUTE_GROUP]);
-                }
-            }
+            minute = parseMinute(secondMatch[MINUTE_GROUP]);
         } else if (hour > 100) {
             minute = hour % 100;
             hour = Math.floor(hour / 100);
