@@ -332,6 +332,73 @@ test("Test - Random text", () => {
         expect(result.start.get("meridiem")).toBe(Meridiem.PM);
     });
 
+    testSingleCase(chrono, "tonight at midnight", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start.get("meridiem")).toBeNull();
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    testSingleCase(chrono, "midnight tonight", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start.get("meridiem")).toBeNull();
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    testSingleCase(chrono, "tonight midnight", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    testSingleCase(chrono, "The meeting is at midnight tonight", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(18);
+        expect(result.text).toBe("midnight tonight");
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    testSingleCase(chrono, "tonight at midnight", new Date(2012, 7, 10, 22), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    // At 0~2AM, plain "midnight" is the midnight that just passed.
+    testSingleCase(chrono, "tonight at midnight", new Date(2012, 7, 10, 1), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(10);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 0));
+    });
+
+    testSingleCase(chrono, "tonight at midnight", new Date(2012, 7, 10, 1), { forwardDate: true }, (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
     testSingleCase(chrono, "tomorrow before 4pm", new Date(2012, 1 - 1, 1, 12), (result, text) => {
         expect(result.text).toBe(text);
         expect(result.start.get("hour")).toBe(16);

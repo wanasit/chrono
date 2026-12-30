@@ -321,6 +321,24 @@ test("Test - Random text", () => {
         expect(result.start.get("second")).toBe(0);
         expect(result.start.get("millisecond")).toBe(0);
     });
+
+    testSingleCase(it.casual, "stasera mezzanotte", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    testSingleCase(it.casual, "mezzanotte stasera", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2012);
+        expect(result.start.get("month")).toBe(8);
+        expect(result.start.get("day")).toBe(11);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
 });
 
 test("Test - Random negative text", () => {
