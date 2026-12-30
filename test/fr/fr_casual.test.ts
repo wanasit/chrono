@@ -312,3 +312,29 @@ test("Test - Casual time keeps its meridiem when merged with an explicit time", 
         expect(result.start.get("meridiem")).toBe(1);
     });
 });
+
+test("Test - Day after tomorrow", function () {
+    testSingleCase(chrono.fr, "La date limite est après-demain", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(19);
+        expect(result.text).toBe("après-demain");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 12));
+    });
+
+    testSingleCase(chrono.fr, "Après demain à 17h", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("Après demain à 17h");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 17));
+    });
+});
+
+test("Test - Day before yesterday", function () {
+    testSingleCase(chrono.fr, "La date limite était avant-hier", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(21);
+        expect(result.text).toBe("avant-hier");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+
+    testSingleCase(chrono.fr, "Avant hier", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("Avant hier");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
