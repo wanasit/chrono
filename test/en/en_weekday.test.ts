@@ -642,3 +642,14 @@ test("Test - forward weekday after the reference time", () => {
         }
     );
 });
+
+test("Test - 'this coming' weekday looks forward", () => {
+    const refDate = new Date(2026, 11 - 1, 9, 15);
+
+    for (const text of ["this coming Friday", "coming Friday"]) {
+        testSingleCase(chrono.casual, text, refDate, (result) => {
+            expect(result.text).toBe(text);
+            expect(result.start).toBeDate(new Date(2026, 11 - 1, 13, 12));
+        });
+    }
+});
