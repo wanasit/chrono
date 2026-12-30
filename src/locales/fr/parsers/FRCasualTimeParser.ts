@@ -5,7 +5,7 @@ import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/
 
 export default class FRCasualTimeParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(context: ParsingContext): RegExp {
-        return /(cet?)?\s*(matin|soir|après-midi|aprem|a midi|à minuit)(?=\W|$)/i;
+        return /(cet?)?\s*(matin|soir|après-midi|aprem|[aà] midi|[aà] minuit)(?=\W|$)/i;
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents | ParsingResult {
@@ -35,6 +35,7 @@ export default class FRCasualTimeParser extends AbstractParserWithWordBoundaryCh
                 component.addTag("casualReference/morning");
                 break;
 
+            case "à midi":
             case "a midi":
                 component.imply("hour", 12);
                 component.imply("minute", 0);
@@ -42,6 +43,7 @@ export default class FRCasualTimeParser extends AbstractParserWithWordBoundaryCh
                 component.addTag("casualReference/noon");
                 break;
 
+            case "a minuit":
             case "à minuit":
                 component.imply("hour", 0);
                 component.imply("meridiem", Meridiem.AM);
