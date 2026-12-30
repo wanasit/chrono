@@ -304,9 +304,139 @@ test("Test - Casual time implication", () => {
     );
 });
 
+test("Test - last night at 8 implies PM", () => {
+    testSingleCase(chrono, "last night at 8", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.tags()).toContain("casualReference/night");
+        expect(result.start.get("hour")).toBe(20);
+        expect(result.start.isCertain("hour")).toBe(true);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+        expect(result.start.isCertain("meridiem")).toBe(false);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 20));
+    });
+});
+
+test("Test - last night with minutes and a timezone", () => {
+    testSingleCase(chrono, "We met last night at 9:15 UTC.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(7);
+        expect(result.text).toBe("last night at 9:15 UTC");
+        expect(result.start.get("timezoneOffset")).toBe(0);
+        expect(result.start).toBeDate(new Date("2012-08-09T21:15:00Z"));
+    });
+});
+
+test("Test - last night keeps early hours in the morning", () => {
+    testSingleCase(chrono, "last night at 2", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(2);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
+test("Test - explicit AM takes precedence over last night", () => {
+    testSingleCase(chrono, "last night at 8 AM", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(8);
+        expect(result.start.isCertain("meridiem")).toBe(true);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
+test("Test - last night implies PM at both ends of a time range", () => {
+    testSingleCase(chrono, "last night from 8 to 10", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 20));
+        expect(result.end).toBeDate(new Date(2012, 7, 9, 22));
+        expect(result.end.get("meridiem")).toBe(Meridiem.PM);
+        expect(result.end.isCertain("meridiem")).toBe(false);
+    });
+});
+
+test("Test - last night after a time range", () => {
+    testSingleCase(chrono, "8 to 10 last night", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 20));
+        expect(result.end).toBeDate(new Date(2012, 7, 9, 22));
+    });
+});
+
+test("Test - last night with a dashed time range", () => {
+    testSingleCase(chrono, "last night 8 - 10", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 20));
+        expect(result.end).toBeDate(new Date(2012, 7, 9, 22));
+    });
+});
+
+test("Test - last night preserves the minutes in a time range", () => {
+    testSingleCase(chrono, "last night from 8:00 to 10:30", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 20));
+        expect(result.end).toBeDate(new Date(2012, 7, 9, 22, 30));
+    });
+});
+
+test("Test - last night keeps an overnight range in order", () => {
+    testSingleCase(chrono, "last night from 11 to 2", new Date(2013, 0, 1, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 11, 31, 23));
+        expect(result.end).toBeDate(new Date(2013, 0, 1, 2));
+    });
+});
+
+test("Test - last night before a range ending in explicit AM after midnight", () => {
+    testSingleCase(chrono, "last night from 11 to 2 AM", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 23));
+        expect(result.end).toBeDate(new Date(2012, 7, 10, 2));
+        expect(result.end.isCertain("meridiem")).toBe(true);
+    });
+});
+
+test("Test - tonight does not force PM on the end of an overnight range", () => {
+    testSingleCase(chrono, "tonight from 11 to 2", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 23));
+        expect(result.end).toBeDate(new Date(2012, 7, 11, 2));
+    });
+});
+
+test("Test - last night with a 24-hour range end", () => {
+    testSingleCase(chrono, "last night from 8 to 22:30", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 20));
+        expect(result.end).toBeDate(new Date(2012, 7, 9, 22, 30));
+    });
+});
+
+test("Test - tonight keeps its default PM for a single time", () => {
+    testSingleCase(chrono, "tonight at 5", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 17));
+    });
+});
+
+test("Test - an explicit AM applies to the whole morning range despite last night", () => {
+    testSingleCase(chrono, "last night from 8 to 10 AM", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 8));
+        expect(result.end).toBeDate(new Date(2012, 7, 9, 10));
+        expect(result.end.isCertain("meridiem")).toBe(true);
+    });
+});
+
+test("Test - last night respects a PM end earlier in the hour", () => {
+    testSingleCase(chrono, "last night from 8:30 to 8:15 PM", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 8, 30));
+        expect(result.end).toBeDate(new Date(2012, 7, 9, 20, 15));
+    });
+});
+
 test("Test - Random text", () => {
     testSingleCase(chrono, "tonight", new Date(2012, 1 - 1, 1, 12), (result, text) => {
         expect(result.text).toBe(text);
+        expect(result.tags()).toContain("casualReference/night");
         expect(result.start.get("year")).toBe(2012);
         expect(result.start.get("month")).toBe(1);
         expect(result.start.get("day")).toBe(1);

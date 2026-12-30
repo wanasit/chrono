@@ -52,7 +52,7 @@ export function tonight(reference: ReferenceWithTimezone, implyHour = 22): Parsi
     assignSimilarDate(component, targetDate);
     component.imply("hour", implyHour);
     component.imply("meridiem", Meridiem.PM);
-    component.addTag("casualReference/tonight");
+    component.addTag("casualReference/night");
     return component;
 }
 
