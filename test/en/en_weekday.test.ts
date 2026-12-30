@@ -642,3 +642,15 @@ test("Test - forward weekday after the reference time", () => {
         }
     );
 });
+
+test("Weekday with a day number before a time", () => {
+    testSingleCase(chrono.casual, "sunday 8 17:00", new Date(2022, 4, 2), (result) => {
+        expect(result.start.date()).toEqual(new Date(2022, 4, 8, 17));
+        expect(result.text).toBe("sunday 8 17:00");
+    });
+});
+
+test("Do not absorb a day number that contradicts the weekday or overflows the month", () => {
+    expect(chrono.parse("sunday 9 17:00", new Date(2022, 4, 2))[0].text).toBe("sunday");
+    expect(chrono.parse("sunday 31 17:00", new Date(2022, 3, 2))[0].text).toBe("sunday");
+});

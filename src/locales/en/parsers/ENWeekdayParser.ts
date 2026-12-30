@@ -46,6 +46,21 @@ export default class ENWeekdayParser extends AbstractParserWithWordBoundaryCheck
         let weekday;
         if (WEEKDAY_DICTIONARY[weekday_word] !== undefined) {
             weekday = WEEKDAY_DICTIONARY[weekday_word];
+
+            // In "Sunday 8 17:00", only take 8 as a day if the reference month confirms it.
+            if (!modifierWord) {
+                const suffix = context.text.substring(match.index + match[0].length);
+                const dayMatch = /^\s+(\d{1,2})(?=\s+(?:[01]?\d|2[0-3]):[0-5]\d\b)/.exec(suffix);
+                if (dayMatch) {
+                    const day = parseInt(dayMatch[1], 10);
+                    const date = context.reference.getDateWithAdjustedTimezone();
+                    date.setDate(day);
+                    if (date.getDate() === day && date.getDay() === weekday) {
+                        match[0] += dayMatch[0];
+                        return context.createParsingComponents({ weekday, day });
+                    }
+                }
+            }
         } else if (weekday_word == "weekend") {
             // This depends on what days are weekend setting, but typically:
             // 'This/next weekend' means the coming Saturday, 'last weekend' means last Sunday.
