@@ -2,7 +2,7 @@ import { ParsingContext } from "../../../chrono";
 import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/AbstractParserWithWordBoundary";
 import * as casualReferences from "../../../common/casualReferences";
 
-const PATTERN = /(?:this)?\s{0,3}(morning|afternoon|evening|night|midnight|midday|noon)(?=\W|$)/i;
+const PATTERN = /(this)?\s{0,3}(morning|afternoon|evening|night|midnight|midday|noon)(?=\W|$)/i;
 
 export default class ENCasualTimeParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern() {
@@ -10,7 +10,7 @@ export default class ENCasualTimeParser extends AbstractParserWithWordBoundaryCh
     }
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
         let component = null;
-        switch (match[1].toLowerCase()) {
+        switch (match[2].toLowerCase()) {
             case "afternoon":
                 component = casualReferences.afternoon(context.reference);
                 break;
@@ -30,6 +30,10 @@ export default class ENCasualTimeParser extends AbstractParserWithWordBoundaryCh
                 break;
         }
         if (component) {
+            if (match[1]) {
+                // e.g. "this morning", which should not be moved to the next day (by the forwardDate option)
+                component.addTag("result/thisDay");
+            }
             component.addTag("parser/ENCasualTimeParser");
         }
         return component;
