@@ -5,13 +5,16 @@ import { matchAnyPattern } from "../../../utils/pattern";
 import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/AbstractParserWithWordBoundary";
 import { createParsingComponentsAtWeekday } from "../../../calculation/weekdays";
 
+// \W also matches accented letters, so "ter" in "terá" or "caráter" would be read as Tuesday
+const LETTERS = "\\wáâãàéêíóôõúüç";
+
 const PATTERN = new RegExp(
     "(?:(?:\\,|\\(|\\（)\\s*)?" +
         "(?:(este|esta|passado|pr[oó]ximo)\\s*)?" +
         `(${matchAnyPattern(WEEKDAY_DICTIONARY)})` +
         "(?:\\s*(?:\\,|\\)|\\）))?" +
         "(?:\\s*(este|esta|passado|pr[óo]ximo)\\s*semana)?" +
-        "(?=\\W|\\d|$)",
+        `(?=[^${LETTERS}]|\\d|$)`,
     "i"
 );
 
@@ -22,6 +25,10 @@ const POSTFIX_GROUP = 3;
 export default class PTWeekdayParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(): RegExp {
         return PATTERN;
+    }
+
+    patternLeftBoundary(): string {
+        return `([^${LETTERS}]|^)`;
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents {
