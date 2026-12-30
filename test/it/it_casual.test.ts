@@ -330,3 +330,13 @@ test("Test - Random negative text", () => {
 
     testUnexpectedResult(it.casual, "domaniX");
 });
+
+test("Test - Two days before today", () => {
+    for (const text of ["l'altro ieri", "l’altro ieri", "l'altroieri", "avantieri", "avant'ieri", "ieri l'altro"]) {
+        testSingleCase(it.casual, `La scadenza era ${text}`, new Date(2012, 7, 10, 12), (result) => {
+            expect(result.index).toBe(16);
+            expect(result.text).toBe(text);
+            expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+        });
+    }
+});
