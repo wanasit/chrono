@@ -62,7 +62,7 @@ export default class ENDefaultConfiguration {
                     new SlashDateFormatParser(littleEndian),
                     new ENTimeUnitWithinFormatParser(strictMode),
                     new ENTimeUnitRangeParser(strictMode),
-                    new ENMonthNameLittleEndianParser(),
+                    new ENMonthNameLittleEndianParser(/*shouldSkipMonthFirstDates=*/ !littleEndian),
                     new ENMonthNameMiddleEndianParser(/*shouldSkipYearLikeDate=*/ littleEndian),
                     new ENWeekdayParser(),
                     new ENSlashMonthFormatParser(),

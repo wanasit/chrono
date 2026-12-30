@@ -7,8 +7,14 @@ import { ORDINAL_NUMBER_PATTERN, parseOrdinalNumberPattern } from "../constants"
 import { matchAnyPattern } from "../../../utils/pattern";
 import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/AbstractParserWithWordBoundary";
 
+const MONTH_FIRST_DATE_PATTERN =
+    `(?:${matchAnyPattern(MONTH_DICTIONARY)})(?:-|/|\\s*(?:,\\s*)?)` +
+    `${ORDINAL_NUMBER_PATTERN}(?:\\s*(?:to|-)\\s*${ORDINAL_NUMBER_PATTERN})?`;
+
 // prettier-ignore
 const PATTERN = new RegExp(
+    // A month-first date directly followed by another one, e.g. "[May 2nd] June 3rd"
+    `(?:(${MONTH_FIRST_DATE_PATTERN})(?=\\.?(?:-|/|\\s{0,6})${MONTH_FIRST_DATE_PATTERN}(?!\\w|:\\d|\\s*(?:am|pm)))|` +
     `(?:on\\s{0,3})?` +
         `(${ORDINAL_NUMBER_PATTERN})\\.?` +
         `(?:` +
@@ -21,21 +27,37 @@ const PATTERN = new RegExp(
             `(?:-|/|,?\\s{0,3})` +
             `(${YEAR_PATTERN}(?!\\w))` +
         ")?" +
-        "(?=\\W|$)",
+        "(?=\\W|$))",
     "i"
 );
 
-const DATE_GROUP = 1;
-const DATE_TO_GROUP = 2;
-const MONTH_NAME_GROUP = 3;
-const YEAR_GROUP = 4;
+const MONTH_FIRST_DATE_GROUP = 1;
+const DATE_GROUP = 2;
+const DATE_TO_GROUP = 3;
+const MONTH_NAME_GROUP = 4;
+const YEAR_GROUP = 5;
 
 export default class ENMonthNameLittleEndianParser extends AbstractParserWithWordBoundaryChecking {
+    shouldSkipMonthFirstDates: boolean;
+
+    constructor(shouldSkipMonthFirstDates = false) {
+        super();
+        this.shouldSkipMonthFirstDates = shouldSkipMonthFirstDates;
+    }
+
     innerPattern(): RegExp {
         return PATTERN;
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingResult {
+        if (match[MONTH_FIRST_DATE_GROUP]) {
+            // e.g. "May 2nd June 3rd" => "May [2nd June] 3rd", we need to shift away from the first date
+            if (this.shouldSkipMonthFirstDates) {
+                match.index = match.index + match[MONTH_FIRST_DATE_GROUP].length;
+            }
+            return null;
+        }
+
         const result = context.createParsingResult(match.index, match[0]);
 
         const month = MONTH_DICTIONARY[match[MONTH_NAME_GROUP].toLowerCase()];
