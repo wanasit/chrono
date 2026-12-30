@@ -22,8 +22,7 @@ export function findMostLikelyADYear(yearNumber: number): number {
 export function findYearClosestToRef(reference: ReferenceWithTimezone, day: number, month: number): number {
     const refDate = reference.getDateWithAdjustedTimezone();
     let date = new Date(refDate);
-    date.setMonth(month - 1);
-    date.setDate(day);
+    date.setMonth(month - 1, day);
     const nextYear = addDuration(date, { "year": 1 });
     const lastYear = addDuration(date, { "year": -1 });
     if (Math.abs(nextYear.getTime() - refDate.getTime()) < Math.abs(date.getTime() - refDate.getTime())) {
