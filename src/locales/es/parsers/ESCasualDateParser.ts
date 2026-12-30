@@ -5,11 +5,11 @@ import * as references from "../../../common/casualReferences";
 
 export default class ESCasualDateParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(context: ParsingContext): RegExp {
-        return /(ahora|hoy|mañana|manana|ayer)(?=\W|$)/i;
+        return /(ahora|hoy|pasado\s+(?:mañana|manana)|mañana|manana|anteayer|antes\s+de\s+ayer|antier|ayer)(?=\W|$)/i;
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents | ParsingResult | null {
-        const lowerText = match[0].toLowerCase();
+        const lowerText = match[0].toLowerCase().replace(/\s+/g, " ");
         const component = context.createParsingComponents();
 
         if (
@@ -32,6 +32,15 @@ export default class ESCasualDateParser extends AbstractParserWithWordBoundaryCh
 
             case "ayer":
                 return references.yesterday(context.reference);
+
+            case "pasado mañana":
+            case "pasado manana":
+                return references.theDayAfter(context.reference, 2);
+
+            case "anteayer":
+            case "antes de ayer":
+            case "antier":
+                return references.theDayBefore(context.reference, 2);
         }
 
         return component;

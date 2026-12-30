@@ -256,3 +256,35 @@ test("Test - Random negative text", function () {
 
     testUnexpectedResult(chrono.es, "ahoraxsd");
 });
+
+test("Test - Day after tomorrow", function () {
+    testSingleCase(chrono.es, "La fecha límite es pasado mañana", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(19);
+        expect(result.text).toBe("pasado mañana");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 12));
+    });
+
+    testSingleCase(chrono.es, "Pasado manana a las 5pm", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("Pasado manana a las 5pm");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 17));
+    });
+});
+
+test("Test - Day before yesterday", function () {
+    testSingleCase(chrono.es, "La fecha límite fue anteayer", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(20);
+        expect(result.text).toBe("anteayer");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+
+    testSingleCase(chrono.es, "La fecha límite fue antes de ayer", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(20);
+        expect(result.text).toBe("antes de ayer");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+
+    testSingleCase(chrono.es, "Llegó antier", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("antier");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 12));
+    });
+});
