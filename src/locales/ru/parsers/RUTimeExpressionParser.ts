@@ -26,35 +26,49 @@ export default class RUTimeExpressionParser extends AbstractTimeExpressionParser
     }
 
     primarySuffix(): string {
-        return `(?:\\s*(?:утра|вечера|после полудня))?(?!\\/)${REGEX_PARTS.rightBoundary}`;
+        return `(?:\\s*(?:час(?:ов|а)?\\s*(?:утра|дня|вечера|ночи)|утра|вечера|после полудня))?(?!\\/)${REGEX_PARTS.rightBoundary}`;
     }
 
     extractPrimaryTimeComponents(context: ParsingContext, match: RegExpMatchArray): null | ParsingComponents {
         const components = super.extractPrimaryTimeComponents(context, match);
         if (components) {
+            // "дня" and "ночи" alone also mean "days" and "nights", so they are only read after an hour word
             if (match[0].endsWith("вечера")) {
                 const hour = components.get("hour");
-                if (hour >= 6 && hour < 12) {
-                    components.assign("hour", components.get("hour") + 12);
+                if (hour > 0 && hour < 12) {
+                    components.assign("hour", hour + 12);
                     components.assign("meridiem", Meridiem.PM);
-                } else if (hour < 6) {
-                    components.assign("meridiem", Meridiem.AM);
                 }
-            }
-
-            if (match[0].endsWith("после полудня")) {
+            } else if (match[0].endsWith("после полудня")) {
                 components.assign("meridiem", Meridiem.PM);
                 const hour = components.get("hour");
-                if (hour >= 0 && hour <= 6) {
-                    components.assign("hour", components.get("hour") + 12);
+                if (hour > 0 && hour < 12) {
+                    components.assign("hour", hour + 12);
                 }
-            }
-
-            if (match[0].endsWith("утра")) {
+            } else if (match[0].endsWith("утра")) {
                 components.assign("meridiem", Meridiem.AM);
                 const hour = components.get("hour");
                 if (hour < 12) {
                     components.assign("hour", components.get("hour"));
+                }
+            } else if (match[0].endsWith("дня")) {
+                const hour = components.get("hour");
+                if (hour > 0 && hour <= 6) {
+                    components.assign("hour", hour + 12);
+                    components.assign("meridiem", Meridiem.PM);
+                } else if (hour < 12) {
+                    components.assign("meridiem", Meridiem.AM);
+                }
+            } else if (match[0].endsWith("ночи")) {
+                const hour = components.get("hour");
+                if (hour === 12) {
+                    components.assign("hour", 0);
+                    components.assign("meridiem", Meridiem.AM);
+                } else if (hour >= 9 && hour < 12) {
+                    components.assign("hour", hour + 12);
+                    components.assign("meridiem", Meridiem.PM);
+                } else if (hour < 9) {
+                    components.assign("meridiem", Meridiem.AM);
                 }
             }
         }
