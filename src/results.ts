@@ -229,6 +229,7 @@ export class ParsingComponents implements ParsedComponents {
         return component;
     }
 
+    /** Whether the result has no certain hour, minute, or second. */
     isOnlyDate(): boolean {
         return !this.isCertain("hour") && !this.isCertain("minute") && !this.isCertain("second");
     }
