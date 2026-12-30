@@ -147,7 +147,7 @@ chrono.parse('Jun 1st 2023 at 10:00 XYZ', new Date(2023, 3, 20), { timezones: { 
 ### Parsed Results and Components
 
 #### ParsedResult
-* `refDate: Date` The [reference date](#reference-date) of this result
+* `refDate: Date` The [reference date](#parsing-reference-date--timezone) of this result
 * `index: number` The location within the input text of this result  
 * `text: string`  The text this result that appears in the input 
 * `start: ParsedComponents` The parsed date components as a [ParsedComponents](#parsedcomponents) object
@@ -175,6 +175,20 @@ results[0].start.date();        // Sun Dec 14 2014 10:00:00 GMT-0600 (CST)
 
 ...
 results[0].end.date();  // Sun Dec 14 2014 11:00:00 GMT-0600 (CST)
+```
+
+A standalone time like `07:30` gets its day from the reference date.
+Use `isCertain('day')` to keep only matches with a known day of the month.
+
+```js
+const text = 'Start Date: March 14, 2020\nStart Time: 07:30';
+const matches = chrono.parse(text, new Date(2025, 6, 20));
+
+matches[1].start.get('day');       // 20 (implied)
+matches[1].start.isCertain('day'); // false
+
+matches.filter(({ start }) => start.isCertain('day'))
+    .map(({ text }) => text); // ['March 14, 2020']
 ```
 
 ### Strict vs Casual configuration
