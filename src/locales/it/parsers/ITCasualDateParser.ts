@@ -4,7 +4,11 @@ import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/
 import { assignSimilarDate } from "../../../utils/dates";
 import * as references from "../../../common/casualReferences";
 
-const PATTERN = /(adesso|ora|oggi|stasera|stanotte|domani|dopodomani|ieri|ieri\s*sera|ieri\s*notte)(?=\W|$)/i;
+const DAY_BEFORE_YESTERDAY = "(?:l['’]\\s*)?altro\\s*ieri|avant['’]?\\s*ieri|ieri\\s+l['’]\\s*altro";
+const PATTERN = new RegExp(
+    `(adesso|ora|oggi|stasera|stanotte|domani|dopodomani|${DAY_BEFORE_YESTERDAY}|ieri|ieri\\s*sera|ieri\\s*notte)(?=\\W|$)`,
+    "i"
+);
 
 export default class ITCasualDateParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(context: ParsingContext): RegExp {
@@ -44,7 +48,9 @@ export default class ITCasualDateParser extends AbstractParserWithWordBoundaryCh
                 break;
 
             default:
-                if (lowerText.match(/ieri\s*sera/) || lowerText.match(/ieri\s*notte/)) {
+                if (new RegExp(`^(?:${DAY_BEFORE_YESTERDAY})$`).test(lowerText)) {
+                    component = references.theDayBefore(context.reference, 2);
+                } else if (lowerText.match(/ieri\s*sera/) || lowerText.match(/ieri\s*notte/)) {
                     if (targetDate.getHours() > 6) {
                         const previousDay = new Date(targetDate.getTime());
                         previousDay.setDate(previousDay.getDate() - 1);
