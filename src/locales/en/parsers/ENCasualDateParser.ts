@@ -71,8 +71,16 @@ function extractCasualDateComponent(context: ParsingContext, lowerText: string):
 }
 
 function tryMatchNDaysPrefix(context: ParsingContext, casual_date: ParsingResult): ParsingResult {
-    const textBefore = context.text.substring(0, casual_date.index);
-    const prefixMatch = N_DAYS_PREFIX_PATTERN.exec(textBefore);
+    // Only a short suffix before the match can be an "N days before/after"
+    // prefix. Scanning the whole preceding text for every match makes
+    // parsing inputs with many matches quadratic, so check a bounded
+    // window first and fall back to the full text only if a match touches
+    // the window start (e.g. a very long digit sequence).
+    const windowStart = Math.max(0, casual_date.index - 64);
+    let prefixMatch = N_DAYS_PREFIX_PATTERN.exec(context.text.substring(windowStart, casual_date.index));
+    if (prefixMatch && windowStart > 0 && prefixMatch.index === 0) {
+        prefixMatch = N_DAYS_PREFIX_PATTERN.exec(context.text.substring(0, casual_date.index));
+    }
     if (!prefixMatch) {
         return casual_date;
     }
