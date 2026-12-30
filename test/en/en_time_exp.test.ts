@@ -775,3 +775,42 @@ test("Test - Timezone offset still applies to a date when it can't be a time", f
         expect(result.start.get("timezoneOffset")).toBe(360);
     });
 });
+
+test("A single-digit hour before tomorrow sets the time", () => {
+    testSingleCase(chrono, "9 tomorrow", new Date(2024, 0, 2, 15, 42), (result) => {
+        expect(result.text).toBe("9 tomorrow");
+        expect(result.start.isCertain("hour")).toBe(true);
+        expect(result.start).toBeDate(new Date(2024, 0, 3, 9));
+    });
+});
+
+test("A single-digit hour before a weekday introduced by on", () => {
+    testSingleCase(chrono, "9 on Wednesday", new Date(2024, 0, 2, 15, 42), (result) => {
+        expect(result.text).toBe("9 on Wednesday");
+        expect(result.start).toBeDate(new Date(2024, 0, 3, 9));
+    });
+});
+
+test("Do not infer a time from a count before a date", () => {
+    testSingleCase(chrono, "Ship 9 tomorrow", new Date(2024, 0, 2, 15, 42), (result) => {
+        expect(result.index).toBe(7);
+        expect(result.text).toBe("tomorrow");
+        expect(result.start.isCertain("hour")).toBe(false);
+    });
+});
+
+test("A single digit without date context is still not a time", () => {
+    testUnexpectedResult(chrono, "9", new Date(2024, 0, 2));
+});
+
+test("A short weekday request retains its boundaries", () => {
+    testSingleCase(chrono, "  7 on Fri! ", new Date(2024, 0, 4), (result) => {
+        expect(result.index).toBe(2);
+        expect(result.text).toBe("7 on Fri");
+        expect(result.start).toBeDate(new Date(2024, 0, 5, 7));
+    });
+});
+
+test("Strict parsing still rejects a bare hour before tomorrow", () => {
+    testUnexpectedResult(chrono.strict, "9 tomorrow", new Date(2024, 0, 2));
+});

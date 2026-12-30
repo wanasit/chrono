@@ -2,10 +2,27 @@ import { ParsingContext } from "../../../chrono";
 import { ParsingComponents, ParsingResult } from "../../../results";
 import { Meridiem } from "../../../types";
 import { AbstractTimeExpressionParser } from "../../../common/parsers/AbstractTimeExpressionParser";
+import { WEEKDAY_DICTIONARY } from "../constants";
+import { matchAnyPattern } from "../../../utils/pattern";
+
+const SHORT_TIME_AND_DATE = new RegExp(
+    "^\\s*[1-9]\\s+(?:today|tomorrow|yesterday|on\\s+" + matchAnyPattern(WEEKDAY_DICTIONARY) + ")[.!?]?\\s*$",
+    "i"
+);
 
 export default class ENTimeExpressionParser extends AbstractTimeExpressionParser {
     constructor(strictMode) {
         super(strictMode);
+    }
+
+    extract(context: ParsingContext, match: RegExpMatchArray): ParsingResult | null {
+        // Only accept a lone digit in a short request like "9 tomorrow". In longer
+        // sentences ("ship 9 tomorrow") the digit may be a quantity instead.
+        if (!this.strictMode && match[0].trim().length === 1 && SHORT_TIME_AND_DATE.test(context.text)) {
+            const index = match.index + match[1].length;
+            return context.createParsingResult(index, index + 1, this.extractPrimaryTimeComponents(context, match));
+        }
+        return super.extract(context, match);
     }
 
     followingPhase(): string {
