@@ -5,9 +5,22 @@ import { matchAnyPattern } from "../../../utils/pattern";
 import { INTEGER_WORD_DICTIONARY, parseNumberPattern } from "../constants";
 
 const NAMED_NUMBER = matchAnyPattern(INTEGER_WORD_DICTIONARY);
+// Match the whole number even when out of range: "sixty-five past six" is not "five past six".
+const TENS: Record<string, number> = {
+    twenty: 20,
+    thirty: 30,
+    forty: 40,
+    fifty: 50,
+    sixty: 60,
+    seventy: 70,
+    eighty: 80,
+    ninety: 90,
+};
+const COMPOUND_MINUTES = `${matchAnyPattern(TENS)}(?:(?:-|\\s+)${NAMED_NUMBER})?`;
+const PERIOD = /am|pm|a\.m\.|p\.m\.|in\s+the\s+(?:morning|afternoon|evening)|at\s+night/i;
 const PATTERN = new RegExp(
-    `(?:(?:a\\s+)?quarter\\s+to|((?:a\\s+)?quarter|half|[1-5]\\d|[1-9]|${NAMED_NUMBER})\\s+past)` +
-        `\\s+(1[0-2]|[1-9]|${NAMED_NUMBER})(?:\\s*(am|pm|a\\.m\\.|p\\.m\\.))?(?=\\W|$)`,
+    `(?:(?:a\\s+)?quarter\\s+to|((?:a\\s+)?quarter|half|[1-5]\\d|[1-9]|${NAMED_NUMBER}|${COMPOUND_MINUTES})\\s+past)` +
+        `\\s+(1[0-2]|[1-9]|${NAMED_NUMBER})(?:\\s*(${PERIOD.source}))?(?=\\W|$)`,
     "i"
 );
 
@@ -22,7 +35,12 @@ export default class ENRelativeTimeParser extends AbstractParserWithWordBoundary
         const meridiem = match[3]?.toLowerCase();
         let hour = parseNumberPattern(match[2]);
         if (meridiem) {
-            hour = (hour % 12) + (meridiem.startsWith("p") ? 12 : 0);
+            const pm =
+                meridiem.startsWith("p") ||
+                meridiem.endsWith("afternoon") ||
+                meridiem.endsWith("evening") ||
+                (meridiem.endsWith("night") && hour >= 6 && hour < 12);
+            hour = (hour % 12) + (pm ? 12 : 0);
         }
 
         let minute: number;
@@ -34,7 +52,13 @@ export default class ENRelativeTimeParser extends AbstractParserWithWordBoundary
         } else if (past === "half") {
             minute = 30;
         } else {
-            minute = parseNumberPattern(past);
+            const [base, units] = past.split(/-|\s+/);
+            const ones = units ? parseNumberPattern(units) : 0;
+            minute = (TENS[base] ?? parseNumberPattern(base)) + ones;
+            if (minute >= 60 || ones > 9) {
+                match.index += past.length;
+                return null;
+            }
         }
 
         const components = context.createParsingComponents({ hour, minute });

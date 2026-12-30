@@ -84,3 +84,62 @@ test("Spelled-out minutes past a numeric hour", () => {
         expect(result.start).toBeDate(new Date(2024, 0, 2, 10, 5));
     });
 });
+
+test("Read all the minutes in a hyphenated number", () => {
+    testSingleCase(chrono, "Meet twenty-five past six.", new Date(2024, 0, 2), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("twenty-five past six");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 6, 25));
+    });
+});
+
+test("Read all the minutes in a spaced number", () => {
+    testSingleCase(chrono, "twenty five past six", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("twenty five past six");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 6, 25));
+    });
+});
+
+test("Use an afternoon qualifier as part of the clock time", () => {
+    testSingleCase(chrono, "half past four in the afternoon", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("half past four in the afternoon");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 16, 30));
+        expect(result.start.isCertain("meridiem")).toBe(true);
+    });
+});
+
+test("Use a morning qualifier before counting backwards", () => {
+    testSingleCase(chrono, "quarter to one in the morning", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("quarter to one in the morning");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 0, 45));
+    });
+});
+
+test("Late hours at night use PM", () => {
+    testSingleCase(chrono, "quarter past ten at night", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("quarter past ten at night");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 22, 15));
+    });
+});
+
+test("Early hours at night use AM", () => {
+    testSingleCase(chrono, "half past two at night", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("half past two at night");
+        expect(result.start).toBeDate(new Date(2024, 0, 2, 2, 30));
+    });
+});
+
+test("Ignore out-of-range compound minutes instead of matching their last word", () => {
+    testUnexpectedResult(chrono, "sixty-five past six", new Date(2024, 0, 2));
+});
+
+test("A compound minute count merges with a date and an evening qualifier", () => {
+    testSingleCase(chrono, "tomorrow at twenty-five past six in the evening", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("tomorrow at twenty-five past six in the evening");
+        expect(result.start).toBeDate(new Date(2024, 0, 3, 18, 25));
+    });
+});
+
+test("Do not turn a spelled-out range into a clock time", () => {
+    testUnexpectedResult(chrono, "twenty-five to thirty", new Date(2024, 0, 2));
+});
