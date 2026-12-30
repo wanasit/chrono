@@ -32,42 +32,34 @@ export default class RUTimeExpressionParser extends AbstractTimeExpressionParser
     extractPrimaryTimeComponents(context: ParsingContext, match: RegExpMatchArray): null | ParsingComponents {
         const components = super.extractPrimaryTimeComponents(context, match);
         if (components) {
+            // "дня" and "ночи" alone also mean "days" and "nights", so they are only read after an hour word
             if (match[0].endsWith("вечера")) {
                 const hour = components.get("hour");
                 if (hour > 0 && hour < 12) {
                     components.assign("hour", hour + 12);
                     components.assign("meridiem", Meridiem.PM);
                 }
-            }
-
-            if (match[0].endsWith("после полудня")) {
+            } else if (match[0].endsWith("после полудня")) {
                 components.assign("meridiem", Meridiem.PM);
                 const hour = components.get("hour");
-                if (hour >= 0 && hour <= 6) {
-                    components.assign("hour", components.get("hour") + 12);
+                if (hour > 0 && hour < 12) {
+                    components.assign("hour", hour + 12);
                 }
-            }
-
-            if (match[0].endsWith("утра")) {
+            } else if (match[0].endsWith("утра")) {
                 components.assign("meridiem", Meridiem.AM);
                 const hour = components.get("hour");
                 if (hour < 12) {
                     components.assign("hour", components.get("hour"));
                 }
-            }
-
-            // "дня" and "ночи" alone also mean "days" and "nights", so they are only read after an hour word
-            if (match[0].endsWith("дня")) {
+            } else if (match[0].endsWith("дня")) {
                 const hour = components.get("hour");
-                if (hour <= 6) {
+                if (hour > 0 && hour <= 6) {
                     components.assign("hour", hour + 12);
                     components.assign("meridiem", Meridiem.PM);
                 } else if (hour < 12) {
                     components.assign("meridiem", Meridiem.AM);
                 }
-            }
-
-            if (match[0].endsWith("ночи")) {
+            } else if (match[0].endsWith("ночи")) {
                 const hour = components.get("hour");
                 if (hour === 12) {
                     components.assign("hour", 0);

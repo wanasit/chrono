@@ -170,3 +170,11 @@ test("Test - A number of days is not an afternoon hour", function () {
     testUnexpectedResult(chrono.ru, "3 дня");
     testUnexpectedResult(chrono.ru, "2 дня");
 });
+
+test("Russian - explicit afternoon suffix takes precedence over дня", () => {
+    testSingleCase(chrono.ru, "в 7 после полудня", new Date(2016, 9, 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(19);
+        expect(result.start.get("meridiem")).toBe(1);
+    });
+});
