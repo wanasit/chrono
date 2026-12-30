@@ -1,5 +1,4 @@
 import { ParsingContext } from "../../chrono";
-import { Component } from "../../types";
 import { AbstractParserWithWordBoundaryChecking } from "./AbstractParserWithWordBoundary";
 
 // ISO 8601
@@ -10,17 +9,18 @@ import { AbstractParserWithWordBoundaryChecking } from "./AbstractParserWithWord
 // - YYYY-MM-DDThh:mm:ss.sTZD
 // - TZD = (Z or +hh:mm or -hh:mm)
 
+// Require a time after YYYYMMDD to avoid reading arbitrary eight-digit numbers as dates.
+// Keep the existing support for single-digit fields only in the separated forms.
 // prettier-ignore
 const PATTERN = new RegExp(
-    "([0-9]{4})\\-([0-9]{1,2})\\-([0-9]{1,2})" +
-    "(?:T" + //..
-        "([0-9]{1,2}):([0-9]{1,2})" + // hh:mm
+    "(\\d{4})(?:-(\\d{1,2})-(\\d{1,2})|(\\d{2})(\\d{2})(?=T))" +
+    "(?:T" +
         "(?:" +
-            ":([0-9]{1,2})(?:\\.(\\d+))?" +
-        ")?" + // :ss.s
-        "(" +
-            "Z|([+-]\\d{2}):?(\\d{2})?" +
-        ")?" + // TZD (Z or ±hh:mm or ±hhmm or ±hh)
+            "(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2})(?:\\.(\\d+))?)?" + // hh:mm[:ss.s]
+            "|" +
+            "(\\d{2})(\\d{2})(?:(\\d{2})(?:\\.(\\d+))?)?" + // hhmm[ss.s]
+        ")" +
+        "(Z|([+-]\\d{2}):?(\\d{2})?)?" + // TZD (Z or ±hh:mm or ±hhmm or ±hh)
     ")?" +
     "(?=\\W|$)",
     "i"
@@ -29,13 +29,19 @@ const PATTERN = new RegExp(
 const YEAR_NUMBER_GROUP = 1;
 const MONTH_NUMBER_GROUP = 2;
 const DATE_NUMBER_GROUP = 3;
-const HOUR_NUMBER_GROUP = 4;
-const MINUTE_NUMBER_GROUP = 5;
-const SECOND_NUMBER_GROUP = 6;
-const MILLISECOND_NUMBER_GROUP = 7;
-const TZD_GROUP = 8;
-const TZD_HOUR_OFFSET_GROUP = 9;
-const TZD_MINUTE_OFFSET_GROUP = 10;
+const BASIC_MONTH_NUMBER_GROUP = 4;
+const BASIC_DATE_NUMBER_GROUP = 5;
+const HOUR_NUMBER_GROUP = 6;
+const MINUTE_NUMBER_GROUP = 7;
+const SECOND_NUMBER_GROUP = 8;
+const MILLISECOND_NUMBER_GROUP = 9;
+const BASIC_HOUR_NUMBER_GROUP = 10;
+const BASIC_MINUTE_NUMBER_GROUP = 11;
+const BASIC_SECOND_NUMBER_GROUP = 12;
+const BASIC_MILLISECOND_NUMBER_GROUP = 13;
+const TZD_GROUP = 14;
+const TZD_HOUR_OFFSET_GROUP = 15;
+const TZD_MINUTE_OFFSET_GROUP = 16;
 
 export default class ISOFormatParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(): RegExp {
@@ -45,19 +51,22 @@ export default class ISOFormatParser extends AbstractParserWithWordBoundaryCheck
     innerExtract(context: ParsingContext, match: RegExpMatchArray) {
         const components = context.createParsingComponents({
             "year": parseInt(match[YEAR_NUMBER_GROUP]),
-            "month": parseInt(match[MONTH_NUMBER_GROUP]),
-            "day": parseInt(match[DATE_NUMBER_GROUP]),
+            "month": parseInt(match[MONTH_NUMBER_GROUP] ?? match[BASIC_MONTH_NUMBER_GROUP]),
+            "day": parseInt(match[DATE_NUMBER_GROUP] ?? match[BASIC_DATE_NUMBER_GROUP]),
         });
-        if (match[HOUR_NUMBER_GROUP] != null) {
-            components.assign("hour", parseInt(match[HOUR_NUMBER_GROUP]));
-            components.assign("minute", parseInt(match[MINUTE_NUMBER_GROUP]));
+        const hour = match[HOUR_NUMBER_GROUP] ?? match[BASIC_HOUR_NUMBER_GROUP];
+        if (hour != null) {
+            components.assign("hour", parseInt(hour));
+            components.assign("minute", parseInt(match[MINUTE_NUMBER_GROUP] ?? match[BASIC_MINUTE_NUMBER_GROUP]));
 
-            if (match[SECOND_NUMBER_GROUP] != null) {
-                components.assign("second", parseInt(match[SECOND_NUMBER_GROUP]));
+            const second = match[SECOND_NUMBER_GROUP] ?? match[BASIC_SECOND_NUMBER_GROUP];
+            if (second != null) {
+                components.assign("second", parseInt(second));
             }
 
-            if (match[MILLISECOND_NUMBER_GROUP] != null) {
-                components.assign("millisecond", parseInt(match[MILLISECOND_NUMBER_GROUP].padEnd(3, "0").slice(0, 3)));
+            const fraction = match[MILLISECOND_NUMBER_GROUP] ?? match[BASIC_MILLISECOND_NUMBER_GROUP];
+            if (fraction != null) {
+                components.assign("millisecond", parseInt(fraction.padEnd(3, "0").slice(0, 3)));
             }
             if (match[TZD_GROUP] != null) {
                 // The Zulu time zone (Z) is equivalent to UTC

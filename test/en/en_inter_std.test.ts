@@ -1,5 +1,5 @@
 import * as chrono from "../../src/";
-import { testSingleCase } from "../test_util";
+import { testSingleCase, testUnexpectedResult } from "../test_util";
 
 test("Test - Single Expression", function () {
     testSingleCase(chrono, "Let's finish this before this 2013-2-7.", new Date(2012, 7, 8), (result) => {
@@ -163,4 +163,47 @@ test("Test - ISO 8601 with negative zero offset (-00:00)", function () {
         expect(result.start.get("timezoneOffset")).toBe(0);
         expect(result.start).toBeDate(new Date("2026-01-01T12:00:00.000Z"));
     });
+});
+
+test("ISO basic date and time with UTC designator", () => {
+    testSingleCase(chrono, "Sent 20171207T124731Z.", new Date(2024, 0, 1), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("20171207T124731Z");
+        expect(result.start).toBeDate(new Date("2017-12-07T12:47:31Z"));
+    });
+});
+
+test("ISO basic time without seconds with a compact offset", () => {
+    testSingleCase(chrono.strict, "20170821T1415+0300", new Date(2024, 0, 1), (result) => {
+        expect(result.text).toBe("20170821T1415+0300");
+        expect(result.start.isCertain("second")).toBe(false);
+        expect(result.start).toBeDate(new Date("2017-08-21T11:15:00Z"));
+    });
+});
+
+test("ISO extended date and basic time with fractional seconds", () => {
+    testSingleCase(chrono, "2024-02-29T013045.4567-00:30", new Date(2024, 0, 1), (result) => {
+        expect(result.text).toBe("2024-02-29T013045.4567-00:30");
+        expect(result.start).toBeDate(new Date("2024-02-29T02:00:45.456Z"));
+    });
+});
+
+test("ISO basic date and extended local time", () => {
+    testSingleCase(chrono, "20240229T01:02", new Date(2024, 0, 1), (result) => {
+        expect(result.text).toBe("20240229T01:02");
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+        expect(result.start).toBeDate(new Date(2024, 1, 29, 1, 2));
+    });
+});
+
+test("Do not treat an arbitrary eight-digit number as an ISO timestamp", () => {
+    testUnexpectedResult(chrono, "Order 20171207", new Date(2024, 0, 1));
+});
+
+test("Reject a truncated basic time", () => {
+    testUnexpectedResult(chrono, "20171207T12473Z", new Date(2024, 0, 1));
+});
+
+test("Reject invalid calendar dates in basic timestamps", () => {
+    testUnexpectedResult(chrono, "20230229T124731Z", new Date(2024, 0, 1));
 });
