@@ -418,3 +418,48 @@ test("Test - Random negative text", () => {
 
     testUnexpectedResult(chrono.nl, "knowledge");
 });
+
+test("Test - Hour after an afternoon or evening word", () => {
+    testSingleCase(chrono.nl, "vanavond om 8", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 20));
+    });
+
+    testSingleCase(chrono.nl, "Eten om 7 uur vanavond", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(5);
+        expect(result.text).toBe("om 7 uur vanavond");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 19));
+    });
+
+    testSingleCase(chrono.nl, "morgenavond 7 - 9", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 19));
+        expect(result.end).toBeDate(new Date(2012, 7, 11, 21));
+    });
+
+    testSingleCase(chrono.nl, "vanmiddag om 3 uur", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 15));
+    });
+
+    testSingleCase(chrono.nl, "morgenmiddag om 12:30", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 12, 30));
+    });
+
+    testSingleCase(chrono.nl, "vannamiddag om 4", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 16));
+    });
+
+    testSingleCase(chrono.nl, "8 uur 's avonds", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 20));
+    });
+
+    testSingleCase(chrono.nl, "vanochtend om 8", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 8));
+    });
+});
