@@ -197,6 +197,48 @@ test("Test - Single expression with separators", () => {
     testWithExpectedDate(chrono, "August-10-2012", new Date(2012, 8 - 1, 10, 12, 0));
 });
 
+test("Test - Consecutive dates (Issue #178)", () => {
+    const results = chrono.parse("April 1st May 2nd June 3rd", new Date(2017, 2, 7));
+    expect(results.map((result) => result.text)).toEqual(["April 1st", "May 2nd", "June 3rd"]);
+    expect(results[0].start).toBeDate(new Date(2017, 4 - 1, 1, 12));
+    expect(results[1].start).toBeDate(new Date(2017, 5 - 1, 2, 12));
+    expect(results[2].start).toBeDate(new Date(2017, 6 - 1, 3, 12));
+});
+
+test("Test - Date at the end of a sentence before another date", () => {
+    const results = chrono.parse("We met on May 2. June 3 is next.", new Date(2017, 2, 7));
+    expect(results.map((result) => result.text)).toEqual(["May 2", "June 3"]);
+    expect(results[0].start).toBeDate(new Date(2017, 5 - 1, 2, 12));
+    expect(results[1].start).toBeDate(new Date(2017, 6 - 1, 3, 12));
+});
+
+test("Test - Consecutive dates with other separators and ranges", () => {
+    const texts = (text: string) => chrono.parse(text, new Date(2017, 2, 7)).map((result) => result.text.trim());
+    expect(texts("May 2    June 3")).toEqual(["May 2", "June 3"]);
+    expect(texts("May 2-June 3")).toEqual(["May 2-June 3"]);
+    expect(texts("May 2/June 3")).toEqual(["May 2", "June 3"]);
+    expect(texts("May 2-5 June 8-12")).toEqual(["May 2-5", "June 8-12"]);
+});
+
+test("Test - Day-first date with time after a month name", () => {
+    const texts = (text: string) => chrono.parse(text, new Date(2017, 2, 7)).map((result) => result.text);
+    expect(texts("May 2 June 10:30")).toEqual(["2 June 10:30"]);
+    expect(texts("May 2 June 3 pm")).toEqual(["2 June 3 pm"]);
+});
+
+test("Test - Consecutive day-first dates stay day-first", () => {
+    const results = chrono.parse("1 May 2 June 3 July", new Date(2017, 2, 7));
+    expect(results.map((result) => result.text)).toEqual(["1 May", "2 June", "3 July"]);
+});
+
+test("Test - Day between two months on little-endian configuration", () => {
+    const littleEndian = new chrono.Chrono(configuration.createConfiguration(false, true));
+    testSingleCase(littleEndian, "May 14 June 15", new Date(2017, 2, 7), (result) => {
+        expect(result.text).toBe("14 June 15");
+        expect(result.start).toBeDate(new Date(2015, 6 - 1, 14, 12));
+    });
+});
+
 test("Test - Range expression", () => {
     testSingleCase(chrono, "August 10 - 22, 2012", new Date(2012, 7, 10), (result) => {
         expect(result.index).toBe(0);
