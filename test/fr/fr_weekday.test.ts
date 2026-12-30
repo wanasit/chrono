@@ -128,3 +128,17 @@ test("Test - Weekday Overlap", function () {
         expect(result.start).toBeDate(new Date(2014, 12 - 1, 7, 12));
     });
 });
+
+test("Test - Weekday range with forward date option", function () {
+    testSingleCase(chrono.fr, "mercredi - lundi", new Date(2026, 10, 5, 12), { forwardDate: true }, (result) => {
+        expect(result.text).toBe("mercredi - lundi");
+        expect(result.start).toBeDate(new Date(2026, 10, 11, 12));
+        expect(result.end).toBeDate(new Date(2026, 10, 16, 12));
+    });
+
+    testSingleCase(chrono.fr, "mercredi - vendredi", new Date(2026, 10, 5, 12), { forwardDate: true }, (result) => {
+        expect(result.text).toBe("mercredi - vendredi");
+        expect(result.start).toBeDate(new Date(2026, 10, 11, 12));
+        expect(result.end).toBeDate(new Date(2026, 10, 13, 12));
+    });
+});

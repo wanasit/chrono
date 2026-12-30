@@ -119,6 +119,24 @@ test("Test - Weekday with forward date option", () => {
             expect(result.end).toBeDate(new Date(2016, 8 - 1, 8, 12));
         }
     );
+
+    testSingleCase(chrono.de, "Mittwoch - Montag", new Date(2026, 10, 5, 12), { forwardDate: true }, (result) => {
+        expect(result.text).toBe("Mittwoch - Montag");
+        expect(result.start).toBeDate(new Date(2026, 10, 11, 12));
+        expect(result.end).toBeDate(new Date(2026, 10, 16, 12));
+    });
+
+    testSingleCase(chrono.de, "Mittwoch - Freitag", new Date(2026, 10, 5, 12), { forwardDate: true }, (result) => {
+        expect(result.text).toBe("Mittwoch - Freitag");
+        expect(result.start).toBeDate(new Date(2026, 10, 11, 12));
+        expect(result.end).toBeDate(new Date(2026, 10, 13, 12));
+    });
+
+    testSingleCase(chrono.de, "Mittwoch 10:00 - 12:00", new Date(2026, 10, 5, 12), { forwardDate: true }, (result) => {
+        expect(result.text).toBe("Mittwoch 10:00 - 12:00");
+        expect(result.start).toBeDate(new Date(2026, 10, 11, 10, 0));
+        expect(result.end).toBeDate(new Date(2026, 10, 11, 12, 0));
+    });
 });
 
 test("Test - Weekday Overlap", function () {
