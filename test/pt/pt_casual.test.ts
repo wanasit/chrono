@@ -173,3 +173,26 @@ test("Test - Random negative text", function () {
 
     testUnexpectedResult(chrono.pt, "agoraxsd");
 });
+
+test("Test - Two days before and after today", () => {
+    testSingleCase(chrono.pt, "O prazo é depois de amanhã", new Date(2012, 7, 10, 17, 10), (result) => {
+        expect(result.index).toBe(10);
+        expect(result.text).toBe("depois de amanhã");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 17, 10));
+    });
+
+    testSingleCase(chrono.pt, "depois de amanha", new Date(2012, 7, 10, 17, 10), (result) => {
+        expect(result.text).toBe("depois de amanha");
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 17, 10));
+    });
+
+    testSingleCase(chrono.pt, "Chegou anteontem", new Date(2012, 7, 10, 17, 10), (result) => {
+        expect(result.text).toBe("anteontem");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 17, 10));
+    });
+
+    testSingleCase(chrono.pt, "Chegou antes de ontem", new Date(2012, 7, 10, 17, 10), (result) => {
+        expect(result.text).toBe("antes de ontem");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 17, 10));
+    });
+});
