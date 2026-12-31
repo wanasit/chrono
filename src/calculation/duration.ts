@@ -66,36 +66,15 @@ export function addDuration(ref: Date, duration: Duration): Date {
     }
 
     // Years, quarters, and months are added in one step, so only the final month limits the day
-    let months = 0;
-    if ("year" in duration) {
-        const floor = Math.floor(duration["year"]);
-        months += floor * 12;
-        const remainingFraction = duration["year"] - floor;
-        if (remainingFraction > 0) {
-            duration.month = duration?.month ?? 0;
-            duration.month += remainingFraction * 12;
-        }
+    const months = (duration.year ?? 0) * 12 + (duration.quarter ?? 0) * 3 + (duration.month ?? 0);
+    // Truncating keeps the sign of the fraction so half a month ago subtracts two weeks.
+    const wholeMonths = Math.trunc(months);
+    if (wholeMonths !== 0) {
+        addMonthsWithinTargetMonth(date, wholeMonths);
     }
-    if ("quarter" in duration) {
-        const floor = Math.floor(duration["quarter"]);
-        months += floor * 3;
-        const remainingFraction = duration["quarter"] - floor;
-        if (remainingFraction > 0) {
-            duration.month = duration?.month ?? 0;
-            duration.month += remainingFraction * 3;
-        }
-    }
-    if ("month" in duration) {
-        const floor = Math.floor(duration["month"]);
-        months += floor;
-        const remainingFraction = duration["month"] - floor;
-        if (remainingFraction > 0) {
-            duration.week = duration?.week ?? 0;
-            duration.week += remainingFraction * 4;
-        }
-    }
-    if (months !== 0) {
-        addMonthsWithinTargetMonth(date, months);
+    const fractionalMonths = months - wholeMonths;
+    if (fractionalMonths !== 0) {
+        duration.week = (duration.week ?? 0) + fractionalMonths * 4;
     }
     if ("week" in duration) {
         const floor = Math.floor(duration["week"]);

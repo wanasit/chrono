@@ -113,3 +113,11 @@ test("Test - Simplified Chinese Ago Expression with 周 as week", function () {
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("Simplified Chinese - half a month ago means two weeks ago", () => {
+    testSingleCase(chrono.zh.hans, "我半个月前出门了", new Date(2023, 7, 27, 12), (result) => {
+        expect(result.index).toBe(1);
+        expect(result.text).toBe("半个月前");
+        expect(result.start.date()).toStrictEqual(new Date(2023, 7, 13, 12));
+    });
+});
