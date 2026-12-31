@@ -18,6 +18,7 @@ import ESCasualDateParser from "./parsers/ESCasualDateParser";
 import ESCasualTimeParser from "./parsers/ESCasualTimeParser";
 import ESTimeUnitWithinFormatParser from "./parsers/ESTimeUnitWithinFormatParser";
 import ESMonthNameParser from "./parsers/ESMonthNameParser";
+import ESRelativeDateFormatParser from "./parsers/ESRelativeDateFormatParser";
 
 export { Chrono, Parser, Refiner, ParsingResult, ParsingComponents, ReferenceWithTimezone };
 export { Component, ParsedResult, ParsingOption, ParsingReference, Meridiem, Weekday };
@@ -42,6 +43,7 @@ export function createCasualConfiguration(littleEndian = true): Configuration {
     option.parsers.push(new ESCasualDateParser());
     option.parsers.push(new ESCasualTimeParser());
     option.parsers.push(new ESMonthNameParser());
+    option.parsers.push(new ESRelativeDateFormatParser());
     return option;
 }
 
