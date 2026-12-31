@@ -5,7 +5,7 @@ import * as references from "../../../common/casualReferences";
 
 export default class ESCasualDateParser extends AbstractParserWithWordBoundaryChecking {
     innerPattern(context: ParsingContext): RegExp {
-        return /(ahora|hoy|mañana|manana|ayer)(?=\W|$)/i;
+        return /(ahora|hoy|mañana|manana|ayer|anoche)(?=\W|$)/i;
     }
 
     innerExtract(context: ParsingContext, match: RegExpMatchArray): ParsingComponents | ParsingResult | null {
@@ -14,7 +14,7 @@ export default class ESCasualDateParser extends AbstractParserWithWordBoundaryCh
 
         if (
             (lowerText === "mañana" || lowerText === "manana") &&
-            context.text.substring(0, match.index).match(/(?:^|[^\p{L}\p{N}\p{M}_])(?:a|en)\s+la\s*$/iu)
+            context.text.substring(0, match.index).match(/(?:^|[^\p{L}\p{N}\p{M}_])(?:a|en|por)\s+la\s*$/iu)
         ) {
             return null;
         }
@@ -32,6 +32,9 @@ export default class ESCasualDateParser extends AbstractParserWithWordBoundaryCh
 
             case "ayer":
                 return references.yesterday(context.reference);
+
+            case "anoche":
+                return references.yesterdayEvening(context.reference, 22);
         }
 
         return component;

@@ -256,3 +256,25 @@ test("Test - Random negative text", function () {
 
     testUnexpectedResult(chrono.es, "ahoraxsd");
 });
+
+test('Test - "anoche" and "por la" before a part of the day', function () {
+    testSingleCase(chrono.es, "Llegaron anoche.", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("anoche");
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 22));
+    });
+
+    testSingleCase(chrono.es, "mañana por la mañana", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 6));
+    });
+
+    testSingleCase(chrono.es, "ayer por la noche", new Date(2012, 7, 10, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 22));
+    });
+
+    testSingleCase(chrono.es, "el 4 de julio por la tarde", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("4 de julio por la tarde");
+        expect(result.start).toBeDate(new Date(2012, 6, 4, 15));
+    });
+});
