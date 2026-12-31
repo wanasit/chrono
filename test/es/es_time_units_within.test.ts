@@ -245,3 +245,27 @@ test("Test - Bare durations require casual forward date", function () {
 
     testUnexpectedResult(chrono.es, "El proyecto dura 3 días", reference);
 });
+
+test('Test - Time units joined by "y"', function () {
+    testSingleCase(chrono.es, "en 1 hora y 30 minutos", new Date(2012, 7, 10, 12, 14), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 13, 44));
+    });
+
+    testSingleCase(chrono.es, "dentro de 2 días, 3 horas y 5 minutos", new Date(2012, 7, 10, 12, 0), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2012, 7, 12, 15, 5));
+    });
+
+    testSingleCase(chrono.es, "en 1 hora y luego 30 minutos", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("en 1 hora");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 13, 14));
+    });
+});
+
+test('Test - "media hora"', function () {
+    testSingleCase(chrono.es, "Salimos en media hora.", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("en media hora");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 44));
+    });
+});

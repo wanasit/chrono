@@ -178,7 +178,7 @@ export const TIME_UNIT_DICTIONARY: { [word: string]: Timeunit } = {
 
 export const NUMBER_PATTERN = `(?:${matchAnyPattern(
     INTEGER_WORD_DICTIONARY
-)}|[0-9]+|[0-9]+\\.[0-9]+|un?|uno?|una?|algunos?|unos?|demi-?)`;
+)}|[0-9]+|[0-9]+\\.[0-9]+|un?|uno?|una?|algunos?|unos?|media)`;
 
 export function parseNumberPattern(match: string): number {
     const num = match.toLowerCase();
@@ -190,7 +190,7 @@ export function parseNumberPattern(match: string): number {
         return 3;
     } else if (num.match(/unos?/)) {
         return 3;
-    } else if (num.match(/media?/)) {
+    } else if (num === "media") {
         return 0.5;
     }
 
@@ -240,7 +240,10 @@ export function parseYear(match: string): number {
 const SINGLE_TIME_UNIT_PATTERN = `(${NUMBER_PATTERN})\\s{0,5}(${matchAnyPattern(TIME_UNIT_DICTIONARY)})\\s{0,5}`;
 const SINGLE_TIME_UNIT_REGEX = new RegExp(SINGLE_TIME_UNIT_PATTERN, "i");
 
-export const TIME_UNITS_PATTERN = repeatedTimeunitPattern("", SINGLE_TIME_UNIT_PATTERN);
+// "1 hora 30 minutos", "1 hora, 30 minutos", "1 hora y 30 minutos"
+const TIME_UNIT_CONNECTOR_PATTERN = "\\s{0,5},?(?:\\s*y)?\\s{0,5}";
+
+export const TIME_UNITS_PATTERN = repeatedTimeunitPattern("", SINGLE_TIME_UNIT_PATTERN, TIME_UNIT_CONNECTOR_PATTERN);
 
 import { Duration } from "../../calculation/duration";
 export function parseDuration(timeunitText): Duration {
@@ -249,7 +252,7 @@ export function parseDuration(timeunitText): Duration {
     let match = SINGLE_TIME_UNIT_REGEX.exec(remainingText);
     while (match) {
         collectDateTimeFragment(fragments, match);
-        remainingText = remainingText.substring(match[0].length);
+        remainingText = remainingText.substring(match.index + match[0].length);
         match = SINGLE_TIME_UNIT_REGEX.exec(remainingText);
     }
     return fragments as Duration;
