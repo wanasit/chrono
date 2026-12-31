@@ -77,6 +77,37 @@ test("Test - Single Expression", function () {
     });
 });
 
+test("밤 1시 30분 is half past one in the morning", () => {
+    testSingleCase(chrono.ko, "밤 1시 30분", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("밤 1시 30분");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 1, 30));
+        expect(result.start.get("meridiem")).toBe(chrono.Meridiem.AM);
+        expect(result.start.isCertain("meridiem")).toBe(true);
+    });
+});
+
+test("밤 다섯 시 is 5 AM", () => {
+    testSingleCase(chrono.ko, "밤 다섯 시", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("밤 다섯 시");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 5));
+    });
+});
+
+test("밤 6시 is 6 PM", () => {
+    testSingleCase(chrono.ko, "밤 6시", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("밤 6시");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 18));
+    });
+});
+
+test("밤 11시 is 11 PM", () => {
+    testSingleCase(chrono.ko, "밤 11시", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.text).toBe("밤 11시");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 23));
+        expect(result.start.get("meridiem")).toBe(chrono.Meridiem.PM);
+    });
+});
+
 test("Test - Negative cases", function () {
     // "2시간" = "2 hours" (a duration, not 2 o'clock)
     testUnexpectedResult(chrono.ko, "2시간 걸려요");
