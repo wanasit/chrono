@@ -5,7 +5,8 @@ import { assignSimilarDate } from "../../../utils/dates";
 import * as references from "../../../common/casualReferences";
 import { NUMBER_PATTERN, parseNumberPattern } from "../constants";
 
-const PATTERN = /(now|today|tonight|tomorrow|overmorrow|tmr|tmrw|yesterday|last\s*night)(?=\W|$)/i;
+const PATTERN =
+    /(now|today|tonight|tomorrow|overmorrow|tmr|tmrw|yesterday|last\s*night|night\s+before\s+last)(?=\W|$)/i;
 
 const N_DAYS_PREFIX_PATTERN = new RegExp(`(?:^|\\W)((?:(${NUMBER_PATTERN})\\s+)?days?\\s+(before|after)\\s+)$`, "i");
 
@@ -52,11 +53,16 @@ function extractCasualDateComponent(context: ParsingContext, lowerText: string):
             component = references.theDayAfter(context.reference, 2);
             break;
 
-        default:
-            if (lowerText.match(/last\s*night/)) {
-                if (targetDate.getHours() > 6) {
+        default: {
+            const isNightBeforeLast = /night\s+before\s+last/.test(lowerText);
+            if (isNightBeforeLast || lowerText.match(/last\s*night/)) {
+                // "last night" is the night that most recently began, so in
+                // the early morning it is still the current calendar day.
+                // "night before last" is the night before that one.
+                const daysAgo = (targetDate.getHours() > 6 ? 1 : 0) + (isNightBeforeLast ? 1 : 0);
+                if (daysAgo > 0) {
                     const previousDay = new Date(targetDate.getTime());
-                    previousDay.setDate(previousDay.getDate() - 1);
+                    previousDay.setDate(previousDay.getDate() - daysAgo);
                     targetDate = previousDay;
                 }
 
@@ -64,6 +70,7 @@ function extractCasualDateComponent(context: ParsingContext, lowerText: string):
                 component.imply("hour", 0);
             }
             break;
+        }
     }
 
     component.addTag("parser/ENCasualDateParser");
