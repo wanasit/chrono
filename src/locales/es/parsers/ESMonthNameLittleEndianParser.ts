@@ -12,7 +12,7 @@ const PATTERN = new RegExp(
         `(?:\\s*(?:desde|de|\\-|\\–|a[lo]?|\\s)\\s*(${ORDINAL_NUMBER_PATTERN}))?\\s*(?:de)?\\s*` +
         `(?:-|/|\\s*(?:de|,)?\\s*)` +
         `(${matchAnyPattern(MONTH_DICTIONARY)})` +
-        `(?:\\s*(?:de|,)?\\s*(${YEAR_PATTERN}))?` +
+        `(?:\\s*(?:del(?=\\s*[0-9]{4}(?![0-9]))|de|,)?\\s*(${YEAR_PATTERN}))?` +
         `(?=\\W|$)`,
     "i"
 );

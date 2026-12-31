@@ -10,7 +10,7 @@ const PATTERN = new RegExp(
         `(${matchAnyPattern(MONTH_DICTIONARY)})` +
         `\\s*` +
         `(?:` +
-        `(?:,|-|de)?\\s*(${YEAR_PATTERN})?` +
+        `(?:,|-|del(?=\\s*[0-9]{4}(?![0-9]))|de)?\\s*(${YEAR_PATTERN})?` +
         ")?" +
         "(?=[^\\s\\w]|\\s+[^0-9]|\\s+$|$)",
     "i"
