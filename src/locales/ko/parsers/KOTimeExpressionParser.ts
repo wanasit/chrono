@@ -8,7 +8,8 @@ import { HOUR_WORD, parseHour } from "../constants";
  * - 시 = hour, 분 = minute, 반 = half (30 minutes)
  * - 오전 = AM, 오후 = PM
  * - Time-of-day words: 새벽 (early morning) and 아침 (morning) are AM; 점심 (lunchtime), 낮 (daytime),
- *   저녁 (evening) and 밤 (night) are PM. "밤 12시" (12 at night) is midnight.
+ *   and 저녁 (evening) are PM. 밤 (night) spans midnight: "밤 11시" is 11 PM, "밤 12시" is midnight,
+ *   and "밤 1시" is 1 AM.
  * - Without any of these, the hour is kept as written and the meridiem is only implied ("3시" = 3:00 AM, implied).
  */
 const PATTERN = new RegExp(
@@ -39,10 +40,8 @@ export default class KOTimeExpressionParser implements Parser {
         const components = context.createParsingComponents();
         const period = match.groups.period;
         if (period) {
-            const isAM = AM_PERIODS.includes(period);
-            if (period === "밤" && hour === 12) {
-                hour = 0;
-            } else if (isAM && hour === 12) {
+            const isAM = AM_PERIODS.includes(period) || (period === "밤" && (hour === 12 || hour < 6));
+            if (isAM && hour === 12) {
                 hour = 0;
             } else if (!isAM && hour < 12) {
                 hour += 12;
