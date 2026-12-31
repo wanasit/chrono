@@ -490,6 +490,38 @@ test("Test - 'day before yesterday' merges with following time", () => {
     });
 });
 
+test("Test - 'night before last'", () => {
+    testSingleCase(chrono.casual, "We met night before last", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(7);
+        expect(result.text).toBe("night before last");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 0));
+    });
+});
+
+test("Test - 'the night before last'", () => {
+    testSingleCase(chrono.casual, "the night before last", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(4);
+        expect(result.text).toBe("night before last");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 0));
+    });
+});
+
+test("Test - 'night before last' in the early morning", () => {
+    testSingleCase(chrono.casual, "night before last", new Date(2012, 7, 10, 2), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("night before last");
+        expect(result.start).toBeDate(new Date(2012, 7, 9, 0));
+    });
+});
+
+test("Test - 'night before last' merges with following time", () => {
+    testSingleCase(chrono.casual, "night before last at 9pm", new Date(2012, 7, 10, 12), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("night before last at 9pm");
+        expect(result.start).toBeDate(new Date(2012, 7, 8, 21));
+    });
+});
+
 test("Test - 'the day after tomorrow' and counted forms keep existing behavior", () => {
     testSingleCase(chrono.casual, "the day after tomorrow", new Date(2012, 7, 10, 12), (result) => {
         expect(result.index).toBe(0);
