@@ -384,3 +384,31 @@ test("Test - Impossible Dates (Strict Mode)", function () {
 
     testUnexpectedResult(chrono.es.strict, "trigésimo primero de febrero", new Date(2012, 7, 10));
 });
+
+test('Test - Year after "del"', function () {
+    testSingleCase(chrono.es, "4 de julio del 2010", new Date(2026, 7 - 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("day")).toBe(4);
+        expect(result.start.get("month")).toBe(7);
+        expect(result.start.get("year")).toBe(2010);
+        expect(result.start.isCertain("year")).toBe(true);
+    });
+
+    testSingleCase(chrono.es, "del 4 al 8 de julio del 2010", new Date(2026, 7 - 1, 8), (result) => {
+        expect(result.text).toBe("4 al 8 de julio del 2010");
+        expect(result.start).toBeDate(new Date(2010, 7 - 1, 4, 12));
+        expect(result.end).toBeDate(new Date(2010, 7 - 1, 8, 12));
+    });
+
+    testSingleCase(chrono.es, "julio del 2010", new Date(2026, 7 - 1, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("month")).toBe(7);
+        expect(result.start.get("year")).toBe(2010);
+    });
+
+    // "del 10" starts a range here, it isn't the year 2010
+    testSingleCase(chrono.es, "en julio del 10 al 15", new Date(2026, 7 - 1, 8), (result) => {
+        expect(result.start.get("month")).toBe(7);
+        expect(result.start.get("year")).toBe(2026);
+    });
+});
