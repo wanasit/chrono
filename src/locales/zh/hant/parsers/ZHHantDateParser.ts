@@ -55,7 +55,7 @@ export default class ZHHantDateParser extends AbstractParserWithWordBoundaryChec
             if (isNaN(day)) day = zhStringToNumber(match[DAY_GROUP]);
             result.start.assign("day", day);
         } else {
-            result.start.imply("day", context.refDate.getDate());
+            result.start.imply("day", 1);
         }
 
         //Year

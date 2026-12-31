@@ -165,3 +165,14 @@ test("Test - Date expression with 〇 as a positional zero", function () {
         expect(result.start.get("day")).toBe(20);
     });
 });
+
+test("Parse a month when the reference day is outside it", () => {
+    testSingleCase(chrono.zh.hans, "定于2025年2月出发", new Date(2024, 11, 31), (result) => {
+        expect(result.index).toBe(2);
+        expect(result.text).toBe("2025年2月");
+        expect(result.start.get("year")).toBe(2025);
+        expect(result.start.get("month")).toBe(2);
+        expect(result.start.get("day")).toBe(1);
+        expect(result.start.isCertain("day")).toBe(false);
+    });
+});
