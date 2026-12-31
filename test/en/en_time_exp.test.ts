@@ -281,6 +281,32 @@ test("Test - Time non-range expression", function () {
     });
 });
 
+test("12 at night is midnight", () => {
+    testSingleCase(chrono, "12 at night", new Date(2025, 0, 15, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start.get("minute")).toBe(0);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
+test("12:30 in the morning is half an hour after midnight", () => {
+    testSingleCase(chrono, "12:30 in the morning", new Date(2025, 0, 15, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(0);
+        expect(result.start.get("minute")).toBe(30);
+        expect(result.start.get("meridiem")).toBe(Meridiem.AM);
+    });
+});
+
+test("12 in the afternoon stays at noon", () => {
+    testSingleCase(chrono, "12 in the afternoon", new Date(2025, 0, 15, 8), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("hour")).toBe(12);
+        expect(result.start.get("meridiem")).toBe(Meridiem.PM);
+    });
+});
+
 test("Test - Casual time number expression", function () {
     testSingleCase(chrono, "11 at night", new Date(2016, 10 - 1, 1, 8), (result, text) => {
         expect(result.text).toBe(text);
