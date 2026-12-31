@@ -113,3 +113,11 @@ test("Test - Traditional Chinese Ago Expression with 週 as week", function () {
         expect(expectDate.getTime()).toBeCloseTo(resultDate.getTime());
     });
 });
+
+test("Traditional Chinese - half a month ago means two weeks ago", () => {
+    testSingleCase(chrono.zh.hant, "我半個月前出門了", new Date(2023, 7, 27, 12), (result) => {
+        expect(result.index).toBe(1);
+        expect(result.text).toBe("半個月前");
+        expect(result.start.date()).toStrictEqual(new Date(2023, 7, 13, 12));
+    });
+});

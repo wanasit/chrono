@@ -239,3 +239,13 @@ test("Test - Reverse Duration", () => {
         expect(reverseDuration(timeunits)).toStrictEqual({ year: 5, month: 5 });
     }
 });
+
+test("Subtract the fractional part of a month after clamping the whole month", () => {
+    const reference = new Date(2023, 4, 31, 12, 52);
+    expect(addDuration(reference, { month: -1.5 })).toStrictEqual(new Date(2023, 3, 16, 12, 52));
+});
+
+test("Subtract half a quarter as one month and two weeks", () => {
+    const reference = new Date(2023, 4, 31, 12, 52);
+    expect(addDuration(reference, { quarter: -0.5 })).toStrictEqual(new Date(2023, 3, 16, 12, 52));
+});
