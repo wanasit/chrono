@@ -173,3 +173,85 @@ test("Test - Random date + time expression", function () {
         expect(result.text).toBe(text);
     });
 });
+
+test("Test - Time followed by the part of the day", function () {
+    testSingleCase(chrono.es, "Nos vemos a las 5 de la tarde", new Date(2012, 7, 10), (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("las 5 de la tarde");
+        expect(result.start.get("meridiem")).toBe(1);
+        expect(result.start.isCertain("meridiem")).toBe(true);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 17));
+    });
+
+    testSingleCase(chrono.es, "Desayuno a las 7:30 de la mañana", new Date(2012, 7, 10), (result) => {
+        expect(result.index).toBe(11);
+        expect(result.text).toBe("las 7:30 de la mañana");
+        expect(result.start.get("meridiem")).toBe(0);
+        expect(result.start.isCertain("meridiem")).toBe(true);
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 7, 30));
+    });
+
+    testSingleCase(chrono.es, "las 10 de la noche", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("las 10 de la noche");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 22));
+    });
+
+    testSingleCase(chrono.es, "la 1 de la madrugada", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("la 1 de la madrugada");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 1));
+    });
+
+    testSingleCase(chrono.es, "a las 9 por la noche", new Date(2012, 7, 10), (result) => {
+        expect(result.index).toBe(2);
+        expect(result.text).toBe("las 9 por la noche");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 21));
+    });
+
+    testSingleCase(chrono.es, "las 18 de la tarde", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("las 18 de la tarde");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 18));
+    });
+});
+
+test("Test - Twelve followed by the part of the day", function () {
+    testSingleCase(chrono.es, "las 12 de la noche", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("las 12 de la noche");
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 0));
+    });
+
+    testSingleCase(chrono.es, "las 12 de la mañana", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("las 12 de la mañana");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12));
+    });
+
+    testSingleCase(chrono.es, "las 12 de la tarde", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("las 12 de la tarde");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12));
+    });
+});
+
+test("Test - Date and time followed by the part of the day", function () {
+    testSingleCase(chrono.es, "mañana a las 8:30 de la noche", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("mañana a las 8:30 de la noche");
+        expect(result.start).toBeDate(new Date(2012, 7, 11, 20, 30));
+    });
+
+    testSingleCase(chrono.es, "10 de agosto de 2012 a las 6 de la tarde", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("10 de agosto de 2012 a las 6 de la tarde");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 18));
+    });
+});
+
+test("Test - Range with the part of the day", function () {
+    testSingleCase(chrono.es, "de 9 de la mañana a 5 de la tarde", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("de 9 de la mañana a 5 de la tarde");
+        expect(result.end).toBeDate(new Date(2012, 7, 10, 17));
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 9));
+    });
+
+    testSingleCase(chrono.es, "de 10 de la noche a 2 de la madrugada", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("de 10 de la noche a 2 de la madrugada");
+        expect(result.end).toBeDate(new Date(2012, 7, 11, 2));
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 22));
+    });
+});
