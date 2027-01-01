@@ -105,10 +105,30 @@ test("Test - fr - relative date", function () {
         expect(result.start.isCertain("minute")).toBeFalsy();
         expect(result.start.isCertain("second")).toBeFalsy();
     });
+
+    testSingleCase(chrono.fr, "l'an prochain", new Date(2017, 5 - 1, 12, 11, 27), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2018);
+        expect(result.start.get("month")).toBe(5);
+        expect(result.start.get("day")).toBe(12);
+    });
+
+    testSingleCase(chrono.fr, "l'an dernier", new Date(2017, 5 - 1, 12, 11, 27), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start.get("year")).toBe(2016);
+        expect(result.start.get("month")).toBe(5);
+        expect(result.start.get("day")).toBe(12);
+    });
 });
 
 test("Test - fr - false positive prevention for single-letter time units", function () {
     // Test that "la derniere h" in "la derniere homme" doesn't match as "la derniere h" (last hour)
     // The word boundary check should prevent "h" from matching the time unit "h"
     testUnexpectedResult(chrono.fr, "la derniere homme");
+});
+
+test("Test - fr - false positive prevention for words starting with the year unit", function () {
+    testUnexpectedResult(chrono.fr, "l'ancien maire");
+    testUnexpectedResult(chrono.fr, "il y a des animaux");
+    testUnexpectedResult(chrono.fr, "dans un ananas");
 });

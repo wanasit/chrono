@@ -109,6 +109,7 @@ export const TIME_UNIT_DICTIONARY: { [word: string]: Timeunit } = {
     "mois": "month",
     "trimestre": "quarter",
     "trimestres": "quarter",
+    "an": "year",
     "ans": "year",
     "année": "year",
     "années": "year",

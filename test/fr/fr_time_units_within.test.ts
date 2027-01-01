@@ -108,6 +108,20 @@ test("Test - Single Expression", function () {
         expect(result.start).toBeDate(new Date(2013, 7, 10, 12, 14));
     });
 
+    testSingleCase(chrono.fr, "dans un an", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("dans un an");
+
+        expect(result.start).toBeDate(new Date(2013, 7, 10, 12, 14));
+    });
+
+    testSingleCase(chrono.fr, "dans 1 an", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("dans 1 an");
+
+        expect(result.start).toBeDate(new Date(2013, 7, 10, 12, 14));
+    });
+
     testSingleCase(
         chrono.fr,
         "Dans 5 Minutes une voiture doit être bougée",
