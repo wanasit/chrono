@@ -101,3 +101,19 @@ test("Test - Single Expression (Casual)", function () {
         }
     );
 });
+
+test("Test - Singular year unit (an)", function () {
+    testSingleCase(chrono.fr, "il y a 1 an, on a fait quelque chose", new Date(2012, 8 - 1, 10, 22, 22), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("il y a 1 an");
+
+        expect(result.start).toBeDate(new Date(2011, 8 - 1, 10, 22, 22));
+    });
+
+    testSingleCase(chrono.fr, "il y a un an", new Date(2012, 8 - 1, 10, 22, 22), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("il y a un an");
+
+        expect(result.start).toBeDate(new Date(2011, 8 - 1, 10, 22, 22));
+    });
+});
