@@ -21,7 +21,13 @@ function modifierOffset(modifier: string): number {
 export default class ENEndOfPeriodRefiner implements Refiner {
     refine(context: ParsingContext, results: ParsingResult[]): ParsingResult[] {
         results.forEach((result) => {
-            const prefix = context.text.substring(0, result.index).match(PREFIX_PATTERN);
+            // Bounded window (see ENCasualDateParser): scanning the whole
+            // preceding text for every result is quadratic on long inputs.
+            const windowStart = Math.max(0, result.index - 64);
+            let prefix = context.text.substring(windowStart, result.index).match(PREFIX_PATTERN);
+            if (prefix && windowStart > 0 && prefix.index === 0) {
+                prefix = context.text.substring(0, result.index).match(PREFIX_PATTERN);
+            }
             if (!prefix) {
                 return;
             }
