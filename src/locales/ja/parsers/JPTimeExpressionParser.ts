@@ -25,7 +25,7 @@ const FIRST_REG_PATTERN = new RegExp(
 );
 
 const SECOND_REG_PATTERN = new RegExp(
-    "(?:^\\s*(?:から|\\-|\\–|\\－|\\~|\\〜)\\s*)" +
+    "(?:^\\s*(?:から|\\-|\\–|\\－|\\~|\\〜|\\～)\\s*)" +
         "(?:" +
         "(午前|午後|A.M.|P.M.|AM|PM)" +
         ")?" +
