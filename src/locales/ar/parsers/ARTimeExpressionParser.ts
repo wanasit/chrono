@@ -2,6 +2,7 @@ import { ParsingContext } from "../../../chrono";
 import { ParsingComponents } from "../../../results";
 import { Meridiem } from "../../../types";
 import { AbstractTimeExpressionParser } from "../../../common/parsers/AbstractTimeExpressionParser";
+import { implySimilarDate } from "../../../utils/dates";
 import { REGEX_PARTS, toWesternDigits } from "../constants";
 
 const HOUR_GROUP = 2;
@@ -46,6 +47,18 @@ function arFollowingTimePattern(followingPhase: string, followingSuffix: string)
             `${followingSuffix}`,
         "iu"
     );
+}
+
+// "ليلا" (at night) covers both sides of midnight: "10 ليلا" is 22:00, "12 ليلا" is 00:00 and "2 ليلا" is 02:00
+function assignNightHour(components: ParsingComponents) {
+    let hour = components.get("hour");
+    if (hour === 12) {
+        hour = 0;
+    } else if (hour >= 6 && hour < 12) {
+        hour += 12;
+    }
+    components.assign("hour", hour);
+    components.assign("meridiem", hour < 12 ? Meridiem.AM : Meridiem.PM);
 }
 
 export default class ARTimeExpressionParser extends AbstractTimeExpressionParser {
@@ -105,7 +118,7 @@ export default class ARTimeExpressionParser extends AbstractTimeExpressionParser
                 ampmGroup === "pm" ||
                 ampmGroup === "p" ||
                 ampmGroup === "p.m." ||
-                /(?:مساءً|مساء|ليلاً|ليلا|عصراً|عصرا)/.test(fullMatch);
+                /(?:مساءً|مساء|عصراً|عصرا)/.test(fullMatch);
             const isAM =
                 ampmGroup === "ص" ||
                 ampmGroup === "am" ||
@@ -113,6 +126,7 @@ export default class ARTimeExpressionParser extends AbstractTimeExpressionParser
                 ampmGroup === "a.m." ||
                 /(?:صباحاً|صباحا)/.test(fullMatch);
             const isNoon = /(?:ظهراً|ظهرا)/.test(fullMatch);
+            const isNight = /(?:ليلاً|ليلا)/.test(fullMatch);
 
             if (isPM) {
                 const hour = components.get("hour");
@@ -132,6 +146,8 @@ export default class ARTimeExpressionParser extends AbstractTimeExpressionParser
                     components.assign("hour", hour + 12);
                 }
                 components.assign("meridiem", Meridiem.PM);
+            } else if (isNight) {
+                assignNightHour(components);
             }
         }
 
@@ -153,7 +169,7 @@ export default class ARTimeExpressionParser extends AbstractTimeExpressionParser
                 ampmGroup === "pm" ||
                 ampmGroup === "p" ||
                 ampmGroup === "p.m." ||
-                /(?:مساءً|مساء|ليلاً|ليلا|عصراً|عصرا)/.test(fullMatch);
+                /(?:مساءً|مساء|عصراً|عصرا)/.test(fullMatch);
             const isAM =
                 ampmGroup === "ص" ||
                 ampmGroup === "am" ||
@@ -161,6 +177,7 @@ export default class ARTimeExpressionParser extends AbstractTimeExpressionParser
                 ampmGroup === "a.m." ||
                 /(?:صباحاً|صباحا)/.test(fullMatch);
             const isNoon = /(?:ظهراً|ظهرا)/.test(fullMatch);
+            const isNight = /(?:ليلاً|ليلا)/.test(fullMatch);
 
             if (isPM) {
                 const hour = components.get("hour");
@@ -180,6 +197,8 @@ export default class ARTimeExpressionParser extends AbstractTimeExpressionParser
                     components.assign("hour", hour + 12);
                 }
                 components.assign("meridiem", Meridiem.PM);
+            } else if (isNight) {
+                assignNightHour(components);
             }
 
             // Propagate meridiem back to result.start if start did not specify AM/PM
@@ -194,6 +213,16 @@ export default class ARTimeExpressionParser extends AbstractTimeExpressionParser
                     if (result.start.get("hour") === 12) {
                         result.start.assign("hour", 0);
                     }
+                } else if (isNight) {
+                    assignNightHour(result.start);
+                }
+            }
+
+            if (isNight) {
+                // The hours have changed, so check again if the end is on the next day (e.g. "11 - 12 ليلا")
+                implySimilarDate(components, result.start.date());
+                if (components.date().getTime() < result.start.date().getTime()) {
+                    components.addDurationAsImplied({ day: 1 });
                 }
             }
         }
