@@ -211,3 +211,11 @@ test("Test - Date expression with 〇 as a positional zero", function () {
         expect(result.start.get("day")).toBe(20);
     });
 });
+
+test("Test - Date range joined with a wave dash (U+301C)", function () {
+    testSingleCase(chrono.zh.hant, "2026年3月4日〜3月6日", new Date(2026, 12 - 1, 15), (result) => {
+        expect(result.text).toBe("2026年3月4日〜3月6日");
+        expect(result.start).toBeDate(new Date(2026, 3 - 1, 4, 12));
+        expect(result.end).toBeDate(new Date(2026, 3 - 1, 6, 12));
+    });
+});

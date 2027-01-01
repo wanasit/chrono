@@ -309,3 +309,11 @@ test("Test - Non time expressions", () => {
 
     testUnexpectedResult(chrono.ja, "25時間");
 });
+
+test("Test - Time range joined with a fullwidth tilde (U+FF5E)", function () {
+    testSingleCase(chrono.ja, "午後3時～5時", new Date(2026, 12 - 1, 15), (result) => {
+        expect(result.text).toBe("午後3時～5時");
+        expect(result.start).toBeDate(new Date(2026, 12 - 1, 15, 15));
+        expect(result.end).toBeDate(new Date(2026, 12 - 1, 15, 17));
+    });
+});

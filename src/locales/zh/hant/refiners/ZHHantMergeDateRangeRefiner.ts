@@ -2,6 +2,6 @@ import AbstractMergeDateRangeRefiner from "../../../../common/refiners/AbstractM
 
 export default class ZHHantMergeDateRangeRefiner extends AbstractMergeDateRangeRefiner {
     patternBetween(): RegExp {
-        return /^\s*(至|到|\-|\~|～|－|ー)\s*$/i;
+        return /^\s*(至|到|\-|\~|～|〜|－|ー)\s*$/i;
     }
 }
