@@ -7,7 +7,7 @@ import { createParsingComponentsAtWeekday } from "../../../calculation/weekdays"
 
 const PATTERN = new RegExp(
     "(?:(?:\\,|\\(|\\（)\\s*)?" +
-        "(?:(este|esta|passado|pr[oó]ximo)\\s*)?" +
+        "(?:(este|esta|passad[oa]|pr[oó]ximo)\\s*)?" +
         `(${matchAnyPattern(WEEKDAY_DICTIONARY)})` +
         "(?:\\s*(?:\\,|\\)|\\）))?" +
         "(?:\\s*(este|esta|passado|pr[óo]ximo)\\s*semana)?" +
@@ -37,8 +37,8 @@ export default class PTWeekdayParser extends AbstractParserWithWordBoundaryCheck
         norm = norm.toLowerCase();
 
         let modifier = null;
-        if (norm == "passado") {
-            modifier = "this";
+        if (norm == "passado" || norm == "passada") {
+            modifier = "last";
         } else if (norm == "próximo" || norm == "proximo") {
             modifier = "next";
         } else if (norm == "este") {
