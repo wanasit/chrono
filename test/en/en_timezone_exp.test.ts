@@ -457,3 +457,75 @@ test("Test - Parsing timezone from relative date when valid", function () {
         expect(result.start.get("timezoneOffset")).toBe(-300);
     });
 });
+
+test("Test - Timezone abbreviation inside surrounding parentheses does not consume closing parenthesis", function () {
+    const refDate = new Date(2026, 0, 15, 12, 0, 0);
+    testSingleCase(chrono, "(Meeting on Jan 15, 2026 at 5pm EST)", refDate, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("Jan 15, 2026 at 5pm EST");
+        expect(result.start.get("timezoneOffset")).toBe(-300);
+    });
+});
+
+test("Test - Timezone abbreviation with balanced parentheses keeps both parentheses", function () {
+    const refDate = new Date(2026, 0, 15, 12, 0, 0);
+    testSingleCase(chrono, "Meeting on Jan 15, 2026 at 5pm (EST).", refDate, (result) => {
+        expect(result.index).toBe(11);
+        expect(result.text).toBe("Jan 15, 2026 at 5pm (EST)");
+        expect(result.start.get("timezoneOffset")).toBe(-300);
+    });
+});
+
+test("Test - Timezone abbreviation with unclosed opening parenthesis is not consumed", function () {
+    const refDate = new Date(2026, 0, 15, 12, 0, 0);
+    testSingleCase(chrono, "Meeting on Jan 15, 2026 at 5pm (EST is preferred)", refDate, (result) => {
+        expect(result.index).toBe(11);
+        expect(result.text).toBe("Jan 15, 2026 at 5pm");
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+    });
+});
+
+test("Test - Timezone offset inside surrounding parentheses does not consume closing parenthesis", function () {
+    const refDate = new Date(2026, 0, 15, 12, 0, 0);
+    testSingleCase(chrono, "(Meet on Jan 15, 2026 at 10:30 UTC+02:00)", refDate, (result) => {
+        expect(result.index).toBe(9);
+        expect(result.text).toBe("Jan 15, 2026 at 10:30 UTC+02:00");
+        expect(result.start.get("timezoneOffset")).toBe(120);
+    });
+});
+
+test("Test - Numeric timezone offset inside surrounding parentheses does not consume closing parenthesis", function () {
+    const refDate = new Date(2026, 0, 15, 12, 0, 0);
+    testSingleCase(chrono, "(Meet on Jan 15, 2026 at 10:30 +02:00)", refDate, (result) => {
+        expect(result.index).toBe(9);
+        expect(result.text).toBe("Jan 15, 2026 at 10:30 +02:00");
+        expect(result.start.get("timezoneOffset")).toBe(120);
+    });
+});
+
+test("Test - Timezone offset with unclosed opening parenthesis is not consumed", function () {
+    const refDate = new Date(2026, 0, 15, 12, 0, 0);
+    testSingleCase(chrono, "Meet on Jan 15, 2026 at 10:30 (UTC+02 or later)", refDate, (result) => {
+        expect(result.index).toBe(8);
+        expect(result.text).toBe("Jan 15, 2026 at 10:30");
+        expect(result.start.isCertain("timezoneOffset")).toBe(false);
+    });
+});
+
+test("Test - Combined offset and parenthesized abbreviation inside surrounding parentheses keeps balanced text", function () {
+    const refDate = new Date(2020, 8, 16, 12, 0, 0);
+    testSingleCase(chrono, "(Wed, Sep 16, 2020 at 11 am GMT+0900 (JST))", refDate, (result) => {
+        expect(result.index).toBe(1);
+        expect(result.text).toBe("Wed, Sep 16, 2020 at 11 am GMT+0900 (JST)");
+        expect(result.start.get("timezoneOffset")).toBe(9 * 60);
+    });
+});
+
+test("Test - Balanced parenthesized GMT offset inside surrounding parentheses keeps balanced text", function () {
+    const refDate = new Date(2026, 0, 15, 12, 0, 0);
+    testSingleCase(chrono, "(Published: 10:30 (GMT-02:30))", refDate, (result) => {
+        expect(result.index).toBe(12);
+        expect(result.text).toBe("10:30 (GMT-02:30)");
+        expect(result.start.get("timezoneOffset")).toBe(-(2 * 60 + 30));
+    });
+});
