@@ -4,7 +4,7 @@ import { TimezoneAbbrMap } from "../../types";
 import { ParsingResult } from "../../results";
 import { toTimezoneOffset } from "../../timezone";
 
-const TIMEZONE_NAME_PATTERN = new RegExp("^\\s*,?\\s*\\(?([A-Z]{2,4})\\)?(?=\\W|$)", "i");
+const TIMEZONE_NAME_PATTERN = new RegExp("^\\s*,?\\s*(?:\\(([A-Z]{2,4})\\)|([A-Z]{2,4}))(?=\\W|$)", "i");
 
 export default class ExtractTimezoneAbbrRefiner implements Refiner {
     constructor(private readonly timezoneOverrides?: TimezoneAbbrMap) {}
@@ -19,7 +19,8 @@ export default class ExtractTimezoneAbbrRefiner implements Refiner {
                 return;
             }
 
-            const timezoneAbbr = match[1].toUpperCase();
+            const rawTimezoneAbbr = match[1] ?? match[2];
+            const timezoneAbbr = rawTimezoneAbbr.toUpperCase();
             const refDate = result.start.date() ?? result.refDate ?? new Date();
             const tzOverrides = { ...this.timezoneOverrides, ...timezoneOverrides };
             const extractedTimezoneOffset = toTimezoneOffset(timezoneAbbr, refDate, tzOverrides);
@@ -47,7 +48,7 @@ export default class ExtractTimezoneAbbrRefiner implements Refiner {
 
                 // This is often because it's relative time with inferred timezone (e.g. in 1 hour, tomorrow)
                 // Then, we want to double-check the abbr case (e.g. "GET" not "get")
-                if (timezoneAbbr != match[1]) {
+                if (timezoneAbbr != rawTimezoneAbbr) {
                     return;
                 }
             }
@@ -55,7 +56,7 @@ export default class ExtractTimezoneAbbrRefiner implements Refiner {
             if (result.start.isOnlyDate()) {
                 // If the time is not explicitly mentioned,
                 // Then, we also want to double-check the abbr case (e.g. "GET" not "get")
-                if (timezoneAbbr != match[1]) {
+                if (timezoneAbbr != rawTimezoneAbbr) {
                     return;
                 }
             }
