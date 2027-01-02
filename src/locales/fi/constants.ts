@@ -170,7 +170,7 @@ function collectDateTimeFragment(fragments: { [key: string]: number }, match: Re
     fragments[unit] = num;
 }
 
-export const NUMBER_PATTERN = `(?:${matchAnyPattern(INTEGER_WORD_DICTIONARY)}|\\d+)`;
+export const NUMBER_PATTERN = `(?:${matchAnyPattern(INTEGER_WORD_DICTIONARY)}|\\d+(?:,\\d+)?)`;
 export const TIME_UNIT_PATTERN = `(?:${matchAnyPattern(TIME_UNIT_DICTIONARY)})`;
 
 const SINGLE_TIME_UNIT_PATTERN = `(${NUMBER_PATTERN})\\s{0,5}(${matchAnyPattern(TIME_UNIT_DICTIONARY)})\\s{0,5}`;
@@ -188,7 +188,7 @@ export function parseNumberPattern(match: string): number {
     if (INTEGER_WORD_DICTIONARY[num] !== undefined) {
         return INTEGER_WORD_DICTIONARY[num];
     }
-    return parseInt(num);
+    return parseFloat(num.replace(",", "."));
 }
 
 export function parseYear(match: string): number {

@@ -71,4 +71,10 @@ test("Test - 'päästä' (from now) expression", () => {
         expect(result.start.get("month")).toBe(10);
         expect(result.start.get("day")).toBe(15);
     });
+
+    testSingleCase(chrono.fi, "1,5 tunnin päästä", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("1,5 tunnin päästä");
+
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 13, 44));
+    });
 });
