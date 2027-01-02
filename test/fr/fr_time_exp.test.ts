@@ -266,6 +266,48 @@ test("Test - Single Expression", function () {
     });
 });
 
+test("Test - Spaces around the hour mark", function () {
+    testSingleCase(chrono.fr, "Rendez-vous le 4 décembre 2026 à 14 h 30.", new Date(2026, 11, 1), (result) => {
+        expect(result.index).toBe(15);
+        expect(result.text).toBe("4 décembre 2026 à 14 h 30");
+        expect(result.start).toBeDate(new Date(2026, 11, 4, 14, 30));
+    });
+
+    testSingleCase(chrono.fr, "à 8\u00a0h\u00a005", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("à 8\u00a0h\u00a005");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 8, 5));
+    });
+
+    testSingleCase(chrono.fr, "ouvert de 9 h à 17 h 45", new Date(2012, 7, 10), (result) => {
+        expect(result.index).toBe(10);
+        expect(result.text).toBe("9 h à 17 h 45");
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 9, 0));
+        expect(result.end).toBeDate(new Date(2012, 7, 10, 17, 45));
+    });
+
+    testSingleCase(chrono.fr, "à 14h 15 mars 2026", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("à 14h 15 mars 2026");
+        expect(result.start).toBeDate(new Date(2026, 2, 15, 14, 0));
+    });
+
+    testSingleCase(chrono.fr, "à 14h 15-16 mars", new Date(2026, 11, 1), (result) => {
+        expect(result.text).toBe("à 14h 15-16 mars");
+        expect(result.start).toBeDate(new Date(2027, 2, 15, 14, 0));
+        expect(result.end).toBeDate(new Date(2027, 2, 16, 14, 0));
+    });
+
+    testSingleCase(chrono.fr, "à 14h 15 au 18 mars", new Date(2026, 11, 1), (result) => {
+        expect(result.text).toBe("à 14h 15 au 18 mars");
+        expect(result.start).toBeDate(new Date(2027, 2, 15, 14, 0));
+        expect(result.end).toBeDate(new Date(2027, 2, 18, 14, 0));
+    });
+
+    testSingleCase(chrono.fr, "14h 15/03/2026", new Date(2012, 7, 10), (result) => {
+        expect(result.text).toBe("14h 15/03/2026");
+        expect(result.start).toBeDate(new Date(2026, 2, 15, 14, 0));
+    });
+});
+
 test("Test - Range Expression", function () {
     testSingleCase(chrono.fr, "8:10 - 12.32", new Date(2012, 7, 10), (result) => {
         expect(result.index).toBe(0);

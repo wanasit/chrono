@@ -1,16 +1,29 @@
 import { Parser, ParsingContext } from "../../../chrono";
 import { ParsingComponents, ParsingResult } from "../../../results";
 import { Meridiem } from "../../../types";
+import { MONTH_DICTIONARY, ORDINAL_NUMBER_PATTERN } from "../constants";
+import { matchAnyPattern } from "../../../utils/pattern";
+
+// A month, or the second day of a date range and a month ("mars", "-16 mars", "au 18 mars")
+const REST_OF_DATE_PATTERN =
+    `(?:\\s*(?:au|\\-|\\–|jusqu'au?|\\s)\\s*${ORDINAL_NUMBER_PATTERN})?` +
+    `\\s*(?:${matchAnyPattern(MONTH_DICTIONARY)})`;
+
+// "8h", "8 h" or "8:". A space after the "h" belongs to the time only before two-digit minutes ("8 h 10"),
+// and not before a date ("8h 10 mars", "8h 10-12 mars", "8h 10/03/2026").
+const HOUR_SEPARATOR_PATTERN =
+    `(?:\\s?h\\s(?=\\d{2}(?!\\d|/\\d|[.-]\\d{1,2}[.-]|${REST_OF_DATE_PATTERN}))` + `|\\s?h|:)?`;
 
 /**
  * 8h10m00s
  * 8h10m00
  * 8h10
+ * 8 h 10
  */
 const FIRST_REG_PATTERN = new RegExp(
     "(^|\\s|T)" +
         "(?:(?:[àa])\\s*)?" +
-        "(\\d{1,2})(?:h|:)?" +
+        `(\\d{1,2})${HOUR_SEPARATOR_PATTERN}` +
         "(?:(\\d{1,2})(?:m|:)?)?" +
         "(?:(\\d{1,2})(?:s|:)?)?" +
         "(?:\\s*(A\\.M\\.|P\\.M\\.|AM?|PM?))?" +
@@ -20,7 +33,7 @@ const FIRST_REG_PATTERN = new RegExp(
 
 const SECOND_REG_PATTERN = new RegExp(
     "^\\s*(\\-|\\–|\\~|\\〜|[àa]|\\?)\\s*" +
-        "(\\d{1,2})(?:h|:)?" +
+        `(\\d{1,2})${HOUR_SEPARATOR_PATTERN}` +
         "(?:(\\d{1,2})(?:m|:)?)?" +
         "(?:(\\d{1,2})(?:s|:)?)?" +
         "(?:\\s*(A\\.M\\.|P\\.M\\.|AM?|PM?))?" +
