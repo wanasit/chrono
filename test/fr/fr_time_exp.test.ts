@@ -290,6 +290,18 @@ test("Test - Spaces around the hour mark", function () {
         expect(result.start).toBeDate(new Date(2026, 2, 15, 14, 0));
     });
 
+    testSingleCase(chrono.fr, "à 14h 15-16 mars", new Date(2026, 11, 1), (result) => {
+        expect(result.text).toBe("à 14h 15-16 mars");
+        expect(result.start).toBeDate(new Date(2027, 2, 15, 14, 0));
+        expect(result.end).toBeDate(new Date(2027, 2, 16, 14, 0));
+    });
+
+    testSingleCase(chrono.fr, "à 14h 15 au 18 mars", new Date(2026, 11, 1), (result) => {
+        expect(result.text).toBe("à 14h 15 au 18 mars");
+        expect(result.start).toBeDate(new Date(2027, 2, 15, 14, 0));
+        expect(result.end).toBeDate(new Date(2027, 2, 18, 14, 0));
+    });
+
     testSingleCase(chrono.fr, "14h 15/03/2026", new Date(2012, 7, 10), (result) => {
         expect(result.text).toBe("14h 15/03/2026");
         expect(result.start).toBeDate(new Date(2026, 2, 15, 14, 0));
