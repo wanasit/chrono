@@ -291,9 +291,6 @@ export abstract class AbstractTimeExpressionParser implements Parser {
                 meridiem = Meridiem.AM;
                 if (hour == 12) {
                     hour = 0;
-                    if (!components.isCertain("day")) {
-                        components.addDurationAsImplied({ day: 1 });
-                    }
                 }
             }
 
