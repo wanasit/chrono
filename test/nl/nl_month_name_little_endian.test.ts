@@ -358,6 +358,27 @@ test("Test - Ordinal Words", () => {
     });
 });
 
+test("Parse the Dutch ordinal drieëntwintigste", () => {
+    testSingleCase(chrono.nl, "drieëntwintigste mei 2026", new Date(2026, 0, 1), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2026, 4, 23, 12));
+    });
+});
+
+test("Parse the Dutch ordinal achtentwintigste", () => {
+    testSingleCase(chrono.nl, "achtentwintigste mei 2026", new Date(2026, 0, 1), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2026, 4, 28, 12));
+    });
+});
+
+test("Parse the Dutch ordinal negenentwintigste", () => {
+    testSingleCase(chrono.nl, "negenentwintigste mei 2026", new Date(2026, 0, 1), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2026, 4, 29, 12));
+    });
+});
+
 test("Test - little endian date followed by time", () => {
     testSingleCase(chrono.nl, "24ste oktober, 9:00", new Date(2017, 7 - 1, 7, 15), (result) => {
         expect(result.text).toBe("24ste oktober, 9:00");
