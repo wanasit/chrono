@@ -3,7 +3,7 @@ import { AbstractParserWithWordBoundaryChecking } from "../../../common/parsers/
 import { midnight } from "../../../common/casualReferences";
 import { Meridiem } from "../../../types";
 import { matchAnyPattern } from "../../../utils/pattern";
-import { INTEGER_WORD_DICTIONARY, parseNumberPattern } from "../constants";
+import { INTEGER_WORD_DICTIONARY, MONTH_DICTIONARY, parseNumberPattern } from "../constants";
 
 const NAMED_HOUR = matchAnyPattern(INTEGER_WORD_DICTIONARY);
 const MINUTES: Record<string, number> = {
@@ -30,9 +30,11 @@ const TENS: Record<string, number> = {
 };
 const COMPOUND_MINUTES = `${matchAnyPattern(TENS)}(?:(?:-|\\s+)${NAMED_MINUTE})?`;
 const PERIOD = /am|pm|a\.m\.|p\.m\.|in\s+the\s+(?:morning|afternoon|evening)|at\s+night/i;
+// Leave numbers such as "5,000", "5%" and "7 March" to their own contexts.
+const NUMERIC_HOUR = `(?:1[0-2]|[1-9])(?![,/]\\d|\\s*%|\\s+${matchAnyPattern(MONTH_DICTIONARY)}\\b)`;
 const PATTERN = new RegExp(
     `(?:(?:a\\s+)?quarter\\s+to|((?:a\\s+)?quarter|half|[1-5]\\d|[1-9]|${NAMED_MINUTE}|${COMPOUND_MINUTES})\\s+past)` +
-        `\\s+(?:(1[0-2]|[1-9]|${NAMED_HOUR})(?![.:：]\\d)(?:\\s*(${PERIOD.source}))?|(noon|midday|midnight))(?=\\W|$)`,
+        `\\s+(?:(${NUMERIC_HOUR}|${NAMED_HOUR})(?![.:：]\\d)(?:\\s*(${PERIOD.source}))?|(noon|midday|midnight))(?=\\W|$)`,
     "i"
 );
 

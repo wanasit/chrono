@@ -207,3 +207,59 @@ test("A full-width clock separator also keeps the explicit time intact", () => {
         expect(result.start).toBeDate(new Date(2024, 0, 2, 8, 20));
     });
 });
+
+test("Keep a quarter followed by a calendar date as a range", () => {
+    testSingleCase(chrono, "this quarter to 12 March", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("this quarter to 12 March");
+        expect(result.end).toBeDate(new Date(2024, 2, 12, 12));
+    });
+});
+
+test("Do not take the day of the month as a relative hour", () => {
+    testSingleCase(chrono, "half past 7 march", new Date(2024, 0, 2), (result) => {
+        expect(result.index).toBe(10);
+        expect(result.text).toBe("7 march");
+        expect(result.start).toBeDate(new Date(2024, 2, 7, 12));
+    });
+});
+
+test("Do not take the thousands in a count as an hour", () => {
+    testUnexpectedResult(chrono, "cut the team by a quarter to 5,000", new Date(2024, 0, 2));
+});
+
+test("Keep a percentage separate from a following date", () => {
+    testSingleCase(chrono, "rates rose a quarter to 5% today", new Date(2024, 0, 2), (result) => {
+        expect(result.index).toBe(27);
+        expect(result.text).toBe("today");
+        expect(result.start).toBeDate(new Date(2024, 0, 2));
+    });
+});
+
+test("Leave a slash-separated date intact after a relative clock prefix", () => {
+    testSingleCase(chrono, "half past 5/10/2024", new Date(2024, 0, 2), (result) => {
+        expect(result.index).toBe(10);
+        expect(result.text).toBe("5/10/2024");
+        expect(result.start).toBeDate(new Date(2024, 4, 10, 12));
+    });
+});
+
+test("A named relative hour can precede a separate day and month", () => {
+    testSingleCase(chrono, "half past eight 5 May", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("half past eight 5 May");
+        expect(result.start).toBeDate(new Date(2024, 4, 5, 8, 30));
+    });
+});
+
+test("A comma can separate a relative clock time from a date", () => {
+    testSingleCase(chrono, "quarter to 5, 6 May", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("quarter to 5, 6 May");
+        expect(result.start).toBeDate(new Date(2024, 4, 6, 4, 45));
+    });
+});
+
+test("A named hour can come immediately before a month-first date", () => {
+    testSingleCase(chrono, "half past eight May 5", new Date(2024, 0, 2), (result) => {
+        expect(result.text).toBe("half past eight May 5");
+        expect(result.start).toBeDate(new Date(2024, 4, 5, 8, 30));
+    });
+});
