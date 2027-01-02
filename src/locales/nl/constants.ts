@@ -139,6 +139,7 @@ export const ORDINAL_WORD_DICTIONARY: { [word: string]: number } = {
 export const TIME_UNIT_DICTIONARY: { [word: string]: Timeunit } = {
     sec: "second",
     second: "second",
+    seconde: "second",
     seconden: "second",
     min: "minute",
     mins: "minute",

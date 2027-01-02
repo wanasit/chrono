@@ -261,3 +261,19 @@ test("Test - Strict mode", function () {
         expect(result.start).toBeDate(new Date(2012, 7, 10, 13, 5));
     });
 });
+
+test("Test - Singular second unit", function () {
+    testSingleCase(chrono.nl, "over 1 seconde", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("over 1 seconde");
+
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 14, 1));
+    });
+
+    testSingleCase(chrono.nl, "over een seconde doe ik iets", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("over een seconde");
+
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 14, 1));
+    });
+});
