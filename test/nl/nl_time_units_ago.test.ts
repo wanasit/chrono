@@ -241,3 +241,25 @@ test("Test - Negative cases", function () {
     testUnexpectedResult(chrono, "een paar uur");
     testUnexpectedResult(chrono, "5 dagen");
 });
+
+test("Test - Singular second unit", function () {
+    testSingleCase(chrono.nl, "1 seconde geleden", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("1 seconde geleden");
+
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 13, 59));
+    });
+
+    testSingleCase(chrono.nl, "een seconde geleden deed ik iets", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.index).toBe(0);
+        expect(result.text).toBe("een seconde geleden");
+
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 13, 59));
+    });
+
+    testSingleCase(chrono.nl, "1 minuut 1 seconde geleden", new Date(2012, 7, 10, 12, 14), (result) => {
+        expect(result.text).toBe("1 minuut 1 seconde geleden");
+
+        expect(result.start).toBeDate(new Date(2012, 7, 10, 12, 12, 59));
+    });
+});
