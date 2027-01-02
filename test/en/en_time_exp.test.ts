@@ -519,6 +519,14 @@ test("Test - Time range's meridiem handling", function () {
     });
 });
 
+test("Keep a range within the first hour after midnight on the same day", () => {
+    testSingleCase(chrono, "12:15 am to 12:45 am", new Date(2024, 0, 31, 12), (result, text) => {
+        expect(result.text).toBe(text);
+        expect(result.start).toBeDate(new Date(2024, 0, 31, 0, 15));
+        expect(result.end).toBeDate(new Date(2024, 0, 31, 0, 45));
+    });
+});
+
 test("Test - Time range to the next day", () => {
     testSingleCase(chrono, "December 31, 2022 10:00 pm - 1:00 am", new Date(2017, 7 - 1, 7), (result) => {
         expect(result.start.get("day")).toBe(31);
